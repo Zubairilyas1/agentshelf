@@ -81,6 +81,11 @@ async def _overlay_visible(page: Page) -> bool:
     return any([await locators.nth(i).is_visible() for i in range(min(await locators.count(), 10))])
 
 
+async def _page_state(page: Page) -> tuple[str, str, tuple[str, ...]]:
+    values = await page.locator("input, select, textarea").evaluate_all("els => els.map(el => el.value)")
+    return page.url, await page.locator("body").inner_text(), tuple(values)
+
+
 def _fake_value(control: dict[str, str]) -> str:
     label = control["name"].lower()
     if control["type"] == "email" or "email" in label:
@@ -129,7 +134,7 @@ async def _single_run(page: Page, audit_id: str, site: Site, goal: Goal, task: T
             screenshot.parent.mkdir(parents=True, exist_ok=True)
             await page.screenshot(path=str(screenshot))
             step.screenshot_path = str(screenshot.relative_to(ROOT))
-            previous = (page.url, await page.locator("body").inner_text())
+            previous = await _page_state(page)
             try:
                 if step.action in {"click", "type", "select"}:
                     chosen = next((c for c in controls if c["index"] == target), None)
@@ -178,7 +183,7 @@ async def _single_run(page: Page, audit_id: str, site: Site, goal: Goal, task: T
                     break
                 await page.wait_for_timeout(200)
                 await page.screenshot(path=str(screenshot))
-                unchanged = unchanged + 1 if previous == (page.url, await page.locator("body").inner_text()) else 0
+                unchanged = unchanged + 1 if previous == await _page_state(page) else 0
                 if unchanged >= 3:
                     failure = "popup_overlay" if await _overlay_visible(page) else "dead_end"
                     steps.append(step)
