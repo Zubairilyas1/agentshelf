@@ -12,7 +12,7 @@
 You are helping **one** member of a 4-person hackathon team.
 
 1. Ask which member you're working for (Zubair, Nisar, Tawassul or Abdullah) if the user hasn't said.
-2. Read `PRD.md`, then this file **completely**. Consult the SRS PDF for the exact wording of any FR/NFR ID mentioned here. If you can't read PDFs, this file already contains everything you need.
+2. Read `RULES.md` (stack, versions, coding and git rules, which are mandatory), then `PRD.md`, then this file **completely**. Consult the SRS PDF for the exact wording of any FR/NFR ID mentioned here. If you can't read PDFs, this file already contains everything you need.
 3. **Git rules (§8) are mandatory.** `main` and `dev` are protected: you cannot push to them. Every task is a branch `<member>/<task>` from the latest `dev`, merged by Pull Request into `dev`.
 4. Edit **only** the files your member owns (§1). If you need a change in someone else's file, write the exact request and tell your user to send it to that member.
 5. `src/schemas.py` is the shared contract, given in full in §3. Only Zubair creates or edits it. Import from it; never redefine its models.
@@ -932,4 +932,4 @@ git checkout dev && git pull --ff-only      # start the next task from fresh dev
 
 ## 9. Prompt to paste into each member's agent
 
-> Read `PRD.md` and `WORK_DIVISION.md` in this repo (and `docs/AgentRankLab_SRS.pdf` if you can read PDFs). I am **<NAME>**. Build everything listed under my name in `WORK_DIVISION.md` §4, in priority order P0 → P1 → P2, including my tests in §6, following the contract in §3 and the interfaces in §5. Only edit files I own. Follow the git workflow in §8 exactly: one branch `<name>/<task>` per task from the latest `dev`, then a PR into `dev`; never push to `main` or `dev`. Use `src/mock.py` or stubs for anything not merged yet. Start with my most time-critical handoff in §5 and tell me at each checkpoint (§7) what's done and what's at risk.
+> Read `RULES.md`, `PRD.md` and `WORK_DIVISION.md` in this repo (and `docs/AgentRankLab_SRS.pdf` if you can read PDFs). I am **<NAME>**. Build everything listed under my name in `WORK_DIVISION.md` §4, in priority order P0 → P1 → P2, including my tests in §6, following the contract in §3 and the interfaces in §5. Only edit files I own. Follow the git workflow in §8 exactly: one branch `<name>/<task>` per task from the latest `dev`, then a PR into `dev`; never push to `main` or `dev`. Use `src/mock.py` or stubs for anything not merged yet. Start with my most time-critical handoff in §5 and tell me at each checkpoint (§7) what's done and what's at risk.
