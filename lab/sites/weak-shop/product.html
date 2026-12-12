@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Handwoven Cotton Rug — Lab Loom House</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="price.js" defer></script>
+  <script src="checkout.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Lab Loom House</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="product.html">Shop</a>
+      <a href="shipping.html">Delivery</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <div id="promo-overlay">
+      <div class="promo-box">
+        <h2>Winter Home Sale</h2>
+        <p>Ask about matching cushions in store at Lab Loom House.</p>
+      </div>
+    </div>
+    <section class="card" id="order-stage">
+      <h1>Lab Handwoven Cotton Rug</h1>
+      <p>Luxury you can feel. Premium quality, unbeatable value, crafted with love for every home.</p>
+      <div id="dynamic-price"></div>
+      <img src="size-chart.svg" alt="" width="440" height="110">
+      <div class="field">
+        <input type="text" id="c-name" placeholder="Name">
+      </div>
+      <div class="field">
+        <div class="picker" id="picker">
+          <div class="picker-trigger" id="picker-trigger">Choose...</div>
+          <div class="picker-list">
+            <div class="picker-option" data-value="Quantity 1">1</div>
+            <div class="picker-option" data-value="Quantity 2">2</div>
+            <div class="picker-option" data-value="Quantity 3">3</div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn" id="continue-btn">Continue to checkout</button>
+    </section>
+  </main>
+  <footer>
+    Lab test fixture – fictional business
+  </footer>
+</body>
+</html>
