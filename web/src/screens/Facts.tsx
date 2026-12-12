@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { BadgeCheck, CircleDashed, Plus } from 'lucide-react'
 import { api } from '../api/client'
 import { useLab } from '../lib/store'
-import { Badge, Button, Card, Empty, Eyebrow, PageHeader } from '../components/ui'
+import { Badge, Button, Card, Empty, PageHeader } from '../components/ui'
+import { ScoreGauge } from '../components/charts'
 
 export default function Facts() {
   const { state, lab, auditId, canAct, patch } = useLab()
@@ -31,27 +32,31 @@ export default function Facts() {
 
       {!fs ? <Empty title="No Fact Sheet yet">It is created when an audit runs (owner spec sheet: lab/facts/customer_true_facts.json).</Empty> : (
         <Card>
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <Eyebrow>Version {fs.version}</Eyebrow>
-              <h2 className="font-display text-xl font-semibold text-paper">
-                {(fs.facts ?? []).filter((f) => f.status === 'confirmed').length} of {(fs.facts ?? []).length} facts confirmed
-              </h2>
-            </div>
-          </div>
+          {(() => {
+            const all = fs.facts ?? []
+            const ok = all.filter((f) => f.status === 'confirmed').length
+            return (
+              <div className="mb-6 flex flex-wrap items-center gap-6">
+                <ScoreGauge score={all.length ? (100 * ok) / all.length : 0} label="confirmed" tone="after" size={120} />
+                <div>
+                  <p className="font-display text-3xl font-semibold text-paper">{ok} of {all.length} facts confirmed</p>
+                  <p className="mt-1 text-sm text-muted">Version {fs.version}. {requests.length === 0 ? 'Nothing left to ask the owner.' : `${requests.length} questions for the owner below.`}</p>
+                </div>
+              </div>
+            )
+          })()}
           <div className="grid gap-2 md:grid-cols-2">
             {(fs.facts ?? []).map((f) => {
               const ok = f.status === 'confirmed'
               return (
-                <div key={f.id} className="flex items-start gap-3 rounded-xl border border-line bg-raised/40 p-3.5">
-                  <span className="mt-0.5 font-mono text-[11px] text-faint">{f.id}</span>
+                <div key={f.id} title={f.source_note ? `Source: ${f.source_note}` : undefined}
+                  className="flex items-start gap-3 rounded-2xl border border-line bg-raised/30 p-4 transition-colors hover:border-muted/50">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-signal/15 text-xs font-semibold text-signal">{f.id}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-paper">{f.attribute.replace(/_/g, ' ')}</p>
-                    <p className="mt-0.5 text-sm text-muted">{f.value}{f.unit ? ` ${f.unit}` : ''}</p>
-                    {f.source_note && <p className="mt-1 text-[11px] text-faint">source: {f.source_note}</p>}
+                    <p className="text-xs text-muted first-letter:uppercase">{f.attribute.replace(/_/g, ' ')}</p>
+                    <p className="mt-0.5 text-[15px] text-paper">{f.value}{f.unit ? ` ${f.unit}` : ''}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <Badge>{f.source}</Badge>
-                      {ok ? <Badge tone="good"><BadgeCheck size={11} aria-hidden /> confirmed</Badge> : <Badge tone="warn"><CircleDashed size={11} aria-hidden /> unconfirmed</Badge>}
+                      {ok ? <Badge tone="good"><BadgeCheck size={11} aria-hidden /> Confirmed by {f.source}</Badge> : <Badge tone="warn"><CircleDashed size={11} aria-hidden /> Unconfirmed, {f.source}</Badge>}
                     </div>
                   </div>
                   {!ok && (
@@ -67,10 +72,10 @@ export default function Facts() {
         </Card>
       )}
 
-      <Card>
+      {requests.length > 0 && <Card>
         <h2 className="font-display text-xl font-semibold text-paper">What the owner still needs to tell us</h2>
         <p className="mt-1 text-sm text-muted">Each request comes from a diagnosed gap. Adding a fact here marks it owner-confirmed.</p>
-        {requests.length === 0 ? <p className="mt-4 text-sm text-faint">No open requests.</p> : (
+        {(
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {requests.map((q) => (
               <form key={q.attribute} className="rounded-xl border border-line p-3.5"
@@ -97,7 +102,7 @@ export default function Facts() {
             ))}
           </div>
         )}
-      </Card>
+      </Card>}
     </div>
   )
 }
