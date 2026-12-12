@@ -233,7 +233,8 @@ def _act(audit: AuditResult) -> list[Reason]:
 def _firewall(audit: AuditResult) -> list[Reason]:
     if audit.firewall is None:
         return []
-    own = [f for f in audit.firewall.findings if f.site_id == CUSTOMER_ID]
+    # low-severity notes (e.g. a repeated word on an imported page) are informational, not firewall triggers
+    own = [f for f in audit.firewall.findings if f.site_id == CUSTOMER_ID and f.severity in ("high", "medium")]
     if not own:
         return []
     acc = _Acc()

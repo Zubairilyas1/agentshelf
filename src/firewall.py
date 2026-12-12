@@ -79,6 +79,9 @@ ATTRS_TO_SCAN = ("title", "alt", "aria-label", "content")
 STOPWORDS = frozenset("the and for with you your our are was this that from have has not but all can will its "
                       "they them their who what when where which into than then also more most very just only "
                       "out about per".split())
+UNIT_WORDS = frozenset("pkr rs rupees usd eur gbp aed sar inr am pm min mins hrs hour hours day days week weeks "
+                       "month months year years km kg mg ml".split())
+MODE_PRIORITY = {"raw": 0, "rendered": 1, "a11y": 2}
 
 RECOMMENDATIONS: dict[str, str] = {
     "hidden_text": "Remove visually hidden promotional or agent-directed text. Agent firewalls drop pages that hide "
@@ -205,7 +208,10 @@ def _gibberish(text: str) -> Optional[str]:
 
 
 def _stuffing(text: str) -> Optional[str]:
-    words = [w for w in re.findall(r"[a-z]+", text.lower())]
+    """A content word repeated densely (>= 4 times within 12 words and > 8% overall). URLs, e-mails and
+    currency/unit words are ignored: a price list legitimately repeats "PKR", a sitemap repeats "http"."""
+    text = re.sub(r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+", " ", text.lower())
+    words = [w for w in re.findall(r"[a-z]+", text) if w not in UNIT_WORDS]
     if len(words) < 6:
         return None
     counts = Counter(w for w in words if len(w) >= 3 and w not in STOPWORDS)
@@ -373,17 +379,23 @@ def cloaking_findings(fetch: FetchStageResult) -> list[Finding]:
 
 
 def run_firewall(extractions: dict[str, list[Extraction]], fetch: Optional[FetchStageResult]) -> FirewallResult:
-    """Scan every extraction of every site, plus cloaking from Stage 2. Competitor findings are internal only."""
+    """Scan every extraction of every site, plus cloaking from Stage 2. Competitor findings are internal only.
+
+    Modes are scanned raw -> rendered -> a11y; a finding already reported for the same page, rule and element by an
+    earlier mode is not repeated (rendered/a11y only add what JavaScript injected)."""
     findings: list[Finding] = []
+    seen: set[tuple[str, str, str, str]] = set()
     for site_id in sorted(extractions):
-        for e in sorted(extractions[site_id], key=lambda x: (x.url, x.mode)):
-            if e.mode == "raw" and e.html:
-                findings.extend(scan_html(e.html, e.url, site_id))
-            else:
-                try:
-                    findings.extend(_scan_plain(e.text, e.url, site_id, "imported"))
-                except Exception:  # noqa: BLE001
-                    logger.exception("firewall text scan failed for %s", e.url)
+        for e in sorted(extractions[site_id], key=lambda x: (x.url, MODE_PRIORITY.get(x.mode, 9))):
+            try:
+                page = (scan_html(e.html, e.url, site_id) if e.mode == "raw" and e.html
+                        else _scan_plain(e.text, e.url, site_id, "imported"))
+            except Exception:  # noqa: BLE001 - one bad page must not stop the scan
+                logger.exception("firewall scan failed for %s (%s)", e.url, e.mode)
+                continue
+            new = [f for f in page if (f.site_id, f.url, f.rule, f.selector) not in seen]
+            seen |= {(f.site_id, f.url, f.rule, f.selector) for f in page}
+            findings.extend(new)
     if fetch is not None:
         findings.extend(cloaking_findings(fetch))
     out: list[Finding] = []
