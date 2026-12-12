@@ -88,6 +88,13 @@ def test_customer_firewall_finding_is_x_inj_and_competitors_are_not():
     assert x.stage == "all" and x.impact == 1.0 == reasons[0].impact and x.examples == ["hidden_text: hidden promo"]
 
 
+def test_low_severity_customer_note_is_not_x_inj():
+    audit = mock.mock_audit("before")
+    audit.firewall = FirewallResult(findings=[Finding(id="F", site_id="customer", rule="spam", severity="low",
+                                                      evidence="'pkr' appears 6 times")], by_site={"customer": 1})
+    assert "X-INJ" not in {r.code for r in diagnosis.diagnose(audit)}
+
+
 def test_act_examples_quote_the_failing_step():
     audit = mock.mock_audit("before")
     audit.act.runs = [ActionRun(id="x", audit_id="a", site_id="customer", goal_id="book", task_id="T01",
