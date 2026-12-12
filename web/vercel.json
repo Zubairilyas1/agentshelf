@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist",
+  "build": {
+    "env": {
+      "VITE_STATIC": "1"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!snapshot/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -10,9 +10,9 @@
 ## Pre-Flight Checklist (5 Minutes Before Stage)
 
 1. Start local Lab server: `python -m lab.server` (verify ports `8801–8806` respond).
-2. Start Streamlit in Demo Mode: `CACHE_ONLY=1 streamlit run app.py`.
-3. In sidebar: toggle **Demo Mode (`CACHE_ONLY=1`)** ON and confirm **Mock Mode** is OFF.
-4. Click **Load Latest Saved Results** (or trigger cached baseline run — completes in < 2 s from SQLite cache).
+2. Start the API and website: `uvicorn src.api:app --port 8000` and `cd web && npm run dev` (http://localhost:5173).
+3. In the header: switch **Demo Mode** ON and confirm **Mock** is OFF (no striped MOCK DATA banner).
+4. The Funnel screen loads the latest saved results instantly (Demo Mode answers only from the SQLite cache).
 5. Open browser at 100% zoom, clean tab bar, no `.env` or secrets visible anywhere.
 
 ---

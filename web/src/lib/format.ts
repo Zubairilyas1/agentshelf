@@ -1,39 +1,49 @@
-import type { Rate } from '../api/client'
+import type { components } from '../api/schema'
+
+export type S = components['schemas']
+export type Rate = S['Rate']
 
 export const STAGES = ['search', 'fetch', 'read', 'choose', 'act'] as const
-export type StageName = (typeof STAGES)[number]
+export type StageId = (typeof STAGES)[number]
 
-export const STAGE_LABEL: Record<StageName, string> = {
-  search: 'Search',
-  fetch: 'Fetch',
-  read: 'Read',
-  choose: 'Choose',
-  act: 'Act',
+export const STAGE_META: Record<StageId, { n: number; label: string; question: string; metric: string; tip: string }> = {
+  search: {
+    n: 1, label: 'Search', question: 'Can agents find you?', metric: 'Found rate',
+    tip: 'Share of tasks where the customer appears in the top 3 of the Lab search index for at least one agent query.',
+  },
+  fetch: {
+    n: 2, label: 'Fetch', question: 'Can agents load you?', metric: 'Fetch success',
+    tip: 'Share of customer pages that return 2xx to an AI-agent user agent, without a challenge, in under 10 s.',
+  },
+  read: {
+    n: 3, label: 'Read', question: 'Can agents understand you?', metric: 'Read coverage',
+    tip: 'Share of owner-confirmed facts an LLM reader answers correctly from what the agent actually sees (raw + rendered).',
+  },
+  choose: {
+    n: 4, label: 'Choose', question: 'Do agents pick you?', metric: 'Agent win rate',
+    tip: 'How often models choose the customer from a shuffled, anonymised shelf, scored against fair share on held-out tasks.',
+  },
+  act: {
+    n: 5, label: 'Act', question: 'Can agents finish the job?', metric: 'Completion',
+    tip: 'Share of browser-agent runs that reach the booking review step without ever pressing the final, irreversible button.',
+  },
 }
 
-export const STAGE_QUESTION: Record<StageName, string> = {
-  search: 'Is the site in the results agents get?',
-  fetch: 'Can agents open it?',
-  read: 'Do agents see the key facts?',
-  choose: 'Do agents pick it over competitors?',
-  act: 'Can agents book, buy or contact?',
+export const pct = (x?: number | null, digits = 0): string =>
+  x === null || x === undefined || Number.isNaN(x) ? '—' : `${(x * 100).toFixed(digits)}%`
+
+export const ciText = (r?: Rate | null): string => (r ? `95% CI ${pct(r.ci_low)}–${pct(r.ci_high)}` : '')
+
+export const signedPp = (x: number): string => `${x > 0 ? '+' : x < 0 ? '−' : '±'}${Math.abs(x).toFixed(1)} pp`
+
+export const pValue = (p: number): string => (p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(3)}`)
+
+export const siteLabel = (id: string): string =>
+  id === 'customer' ? 'Your site' : id.replace(/^comp-/, 'Competitor ').toUpperCase().replace('COMPETITOR', 'Competitor')
+
+export function download(filename: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename })
+  a.click()
+  URL.revokeObjectURL(url)
 }
-
-export const STAGE_METRIC: Record<StageName, string> = {
-  search: 'Found Rate',
-  fetch: 'Fetch Rate',
-  read: 'Read Coverage',
-  choose: 'Agent Win Rate (held-out tasks)',
-  act: 'Completion Rate',
-}
-
-export const pct = (x: number | null | undefined, digits = 0) =>
-  x === null || x === undefined || Number.isNaN(x) ? '–' : `${(x * 100).toFixed(digits)}%`
-
-export const ci = (r: Rate | null | undefined) =>
-  r ? `95% CI ${pct(r.ci_low)}–${pct(r.ci_high)} · n=${r.denominator}${r.preliminary ? ' · preliminary' : ''}` : 'not measured'
-
-export const scoreColor = (s: number | null | undefined) =>
-  s === null || s === undefined ? 'text-slate-400' : s >= 70 ? 'text-emerald-600' : s >= 40 ? 'text-amber-600' : 'text-rose-600'
-
-export const pval = (p: number) => (p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(3)}`)
