@@ -1,1 +1,72 @@
 @import "tailwindcss";
+
+/* AgentRank Lab design tokens: dark "crash-test lab" instrument panel, one signal accent. */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-ink: #0b0d11;          /* page */
+  --color-panel: #12151b;        /* card surface */
+  --color-raised: #1a1e26;       /* inputs, hover */
+  --color-line: #262b35;         /* hairlines */
+  --color-paper: #eceae4;        /* primary text */
+  --color-muted: #9a9ea8;        /* secondary text */
+  --color-faint: #6b7079;        /* tertiary text */
+
+  --color-signal: #ff7a3d;       /* the one accent */
+  --color-signal-deep: #c9521c;
+
+  /* data hues (dark-mode steps, validated) */
+  --color-before: #338ced;
+  --color-after: #e76624;
+
+  /* status: never colour alone, always with icon + label */
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgb(255 122 61 / 0.07), transparent 60%),
+    linear-gradient(var(--color-ink), var(--color-ink));
+}
+
+/* faint engineering grid behind everything */
+.lab-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* hazard stripe used sparingly (mock banner, blocked states) */
+.hazard {
+  background: repeating-linear-gradient(-45deg, #fbb315 0 12px, #141414 12px 24px);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+::selection { background: rgb(255 122 61 / 0.35); }
+
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 6px; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #2b313c transparent; }
+
+mark.fact-hit { background: rgb(10 172 35 / 0.22); color: inherit; border-bottom: 1px solid #0aac23; padding: 0 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
