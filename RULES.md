@@ -27,6 +27,9 @@ Order of authority: **RULES.md (how we build) → WORK_DIVISION.md (who builds w
 ## 2. Environment setup (identical on every machine)
 
 ```bash
+# 0. Once per clone: commit hook that strips AI co-author lines
+git config core.hooksPath .githooks
+
 # 1. Python 3.12 virtual env in the repo root (name it exactly .venv)
 py -3.12 -m venv .venv            # Windows   (macOS/Linux: python3.12 -m venv .venv)
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
@@ -61,6 +64,8 @@ templates/*.json            industry templates (Tawassul)
 data/tasks/*.json           task sets (Tawassul)
 data/results/               pipeline outputs (written by src/pipeline.py only)
 tests/                      tests; tests/fixtures/ for fixture files
+scripts/                    team tooling, e.g. pr_monitor.py (Zubair)
+.githooks/                  git hooks, e.g. commit-msg attribution stripper (Zubair)
 docs/                       SRS and other documents
 .kiro/specs/agentrank/      Kiro specs (Abdullah)
 ```
@@ -106,8 +111,10 @@ docs/                       SRS and other documents
 - One branch per task: `<member>/<task>` (lowercase) from the **latest** `dev`. Sub-task: `<member>/<task>-<sub>`.
 - **Only change files you own** (WORK_DIVISION §1). `requirements.txt`, `pyproject.toml`, `conftest.py`, `.gitignore`, `.gitattributes`, `.env.example` and `src/schemas.py` are Zubair's.
 - Before opening a PR: `git fetch && git rebase origin/dev`, then `python -m pytest`. Must be green.
+- **No AI attribution, ever:** no `Co-Authored-By: Claude/…`, no "Generated with Claude Code/Codex/…" lines in commits, PR titles or PR descriptions. Every commit's author is the human member. Enable the hook once per clone: `git config core.hooksPath .githooks` (it strips these lines automatically). Tell your agent this rule explicitly.
 - Conventional Commits: `feat(area): ...`, `fix(area): ...`, `test(area): ...`, `docs: ...`, `chore(deps): ...`.
 - Squash-merge, delete the branch, then start the next task from fresh `dev`.
+- **PR monitor:** Zubair's machine runs `scripts/pr_monitor.py`. It auto-approves and squash-merges your PR into `dev` once (1) it isn't a draft, (2) it only touches your owned files, and (3) the full test suite passes on top of the latest `dev`. Otherwise it comments once with the reason; push a fix and it retries. Draft PRs are ignored: click "Ready for review" when done.
 - Line endings are normalised by `.gitattributes` (LF in the repo). Don't change that file or reformat other people's files.
 
 ## 7. Definition of done (every PR)
