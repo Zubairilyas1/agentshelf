@@ -285,3 +285,70 @@ async def verify(before: AuditResult, fix_pack: FixPack, progress_cb: ProgressCb
 def _measured(audit: AuditResult, stage: Stage) -> bool:
     return {"search": audit.search, "fetch": audit.fetch, "read": audit.read,
             "choose": audit.choose_verification, "act": audit.act}[stage] is not None
+
+
+# ---------------- export + CLI ----------------
+def export_json(audit_id: str) -> str:
+    """FR-13.4: one JSON document with the audit, reasons, fix pack and verify result (if present)."""
+    out: dict = {"methodology": "Simulation-based estimates over fictional Lab sites; no ranking is guaranteed.",
+                 "audit": None, "reasons": [], "fix_pack": None, "verify": None}
+    for name, cls in [("audit", AuditResult), ("fix_pack", FixPack), ("verify", VerifyResult)]:
+        obj = load(audit_id, name, cls)
+        out[name] = obj.model_dump(mode="json") if obj else None
+    out["reasons"] = [r.model_dump(mode="json") for r in load_reasons(audit_id)]
+    if out["audit"]:
+        for st in ("choose_diagnosis", "choose_verification"):
+            if out["audit"].get(st):
+                out["audit"][st]["runs"] = f"{len(out['audit'][st]['runs'])} runs (see audit.json)"
+    return json.dumps(out, indent=2, ensure_ascii=False)
+
+
+def _print_progress(p: Progress) -> None:
+    if p.done == p.total or p.done % 10 == 0:
+        print(f"  [{p.stage}] {p.done}/{p.total} cache={p.cache_hits} invalid={p.invalid} {p.current}")
+
+
+async def _cli(argv: list[str]) -> None:
+    """python -m src.pipeline before            -> run baseline audit
+       python -m src.pipeline cycle             -> before + fix pack (auto-approved for CLI) + verify
+       Add --stages search,read,choose to limit stages."""
+    stages: Optional[list[Stage]] = None
+    for a in argv:
+        if a.startswith("--stages="):
+            stages = [s for s in a.split("=", 1)[1].split(",") if s]  # type: ignore[misc]
+    cmd = argv[0] if argv else "before"
+    before = await run_audit("before", stages, _print_progress)
+    _summary(before)
+    if cmd == "cycle":
+        reasons, pack = await build_fix_pack(before)
+        print(f"Fix pack: {len(pack.fixes)} fixes; top reasons: {[r.code for r in reasons[:5]]}")
+        blocked = [f.id for f in pack.fixes if not (f.verifier_passed and f.guard_passed)]
+        if blocked:
+            print(f"Not approving fixes that failed verifier/guard: {blocked}")
+            pack.fixes = [f for f in pack.fixes if f.id not in blocked]
+        for f in pack.fixes:
+            f.approved = True
+        after, v = await verify(before, pack, _print_progress)
+        _summary(after)
+        print(f"Score {v.score_before} -> {v.score_after}; Choose held-out improved on "
+              f"{v.choose_tasks_improved}/{v.choose_tasks_total} tasks (sign p={v.choose_sign_test_p:.3f})")
+        for c in v.comparisons:
+            print(f"  {c.stage:7} {c.before.rate:.0%} -> {c.after.rate:.0%}  p={c.p_value:.4f}  {c.label}")
+
+
+def _summary(a: AuditResult) -> None:
+    print(f"\n{a.audit_id} [{a.status}] score={a.score.score if a.score else None} "
+          f"calls={a.llm_calls} cache_hits={a.cache_hits}")
+    if a.score:
+        for s, v in a.score.stage_scores.items():
+            print(f"  {s:7} {'not measured' if v is None else f'{v:.1f}'}")
+    for n in a.notes:
+        print(f"  note: {n}")
+
+
+if __name__ == "__main__":
+    import asyncio
+    import sys
+
+    logging.basicConfig(level=logging.WARNING)
+    asyncio.run(_cli(sys.argv[1:]))

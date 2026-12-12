@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import random
 import re
 from typing import Callable, Optional
@@ -40,12 +41,48 @@ def latin_square(n: int) -> list[list[int]]:
     return [[(r + s) % n for s in range(n)] for r in range(n)]
 
 
+_LD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
+_LD_SKIP = {"@context", "@id", "url", "image", "logo", "sameAs"}
+
+
+def _flatten(v) -> str:
+    if isinstance(v, dict):
+        return ", ".join(f"{k}: {_flatten(x)}" for k, x in v.items() if k not in _LD_SKIP and not k.startswith("@"))
+    if isinstance(v, list):
+        return "; ".join(_flatten(x) for x in v)
+    return str(v)
+
+
+def structured_data_summary(extractions: list[Extraction]) -> str:
+    """Compact text of schema.org JSON-LD found in raw HTML (agents read structured data too)."""
+    parts: list[str] = []
+    for e in extractions:
+        if e.mode != "raw" or not e.html:
+            continue
+        for block in _LD_RE.findall(e.html):
+            try:
+                data = json.loads(block)
+            except ValueError:
+                continue
+            for item in data if isinstance(data, list) else [data]:
+                if isinstance(item, dict):
+                    s = _flatten({k: v for k, v in item.items() if k != "@type"})
+                    if s and s not in parts:
+                        parts.append(f"{item.get('@type', 'Thing')} - {s}")
+    return _URL_RE.sub("", " | ".join(parts))
+
+
 def build_option_card(site: Site, extractions: list[Extraction]) -> str:
-    """Agent-eye card from rendered text (raw as fallback). Never contains ids, roles or URLs (AT-8)."""
+    """Agent-eye card: rendered text (raw as fallback) + JSON-LD summary. No ids, roles or URLs (AT-8)."""
     pages = [e for e in extractions if e.mode == "rendered"] or [e for e in extractions if e.mode == "raw"]
     pages.sort(key=lambda e: (0 if e.url.rstrip("/").count("/") <= 2 else 1, e.url))  # homepage first
     text = " | ".join(_WS_RE.sub(" ", _URL_RE.sub("", e.text)).strip() for e in pages if e.text.strip())
-    return text[:CARD_CHARS] if text else "(no readable content)"
+    ld = structured_data_summary(extractions)
+    budget = CARD_CHARS - (min(len(ld), 500) + 20 if ld else 0)
+    card = text[:budget] if text else "(no readable content)"
+    if ld:
+        card += f"\nStructured data: {ld[:500]}"
+    return card
 
 
 def _task_text(task: Task) -> str:
