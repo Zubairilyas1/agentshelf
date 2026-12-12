@@ -1,0 +1,19 @@
+{
+  "id": "clinic",
+  "name": "Local dental clinic",
+  "jsonld_type": "Dentist",
+  "fact_schema": [
+    {"attribute": "clinic_name", "question": "What is the clinic's name?"},
+    {"attribute": "address", "question": "What is the clinic's address?"},
+    {"attribute": "phone", "question": "What is the clinic's phone number?"},
+    {"attribute": "weekday_hours", "question": "What are the weekday opening hours?"},
+    {"attribute": "saturday_hours", "question": "What are the Saturday opening hours?"},
+    {"attribute": "consultation_fee", "question": "What is the consultation fee?", "unit": "PKR"},
+    {"attribute": "services", "question": "Which dental services are offered?"},
+    {"attribute": "cancellation_policy", "question": "What is the cancellation policy?"},
+    {"attribute": "insurance_accepted", "question": "Which insurance is accepted?", "required": false},
+    {"attribute": "parking", "question": "Is parking available?"}
+  ],
+  "task_hint": "Neutral patient requests for a dentist in Lahore. Cover Saturday access, fees, children's care, urgent visits, cosmetic care and practical access without assuming any clinic's claims.",
+  "goal_presets": [{"id": "book", "name": "Reach booking review step", "start_path": "/book.html", "success_text": "Review your booking", "forbidden_text": ["confirm booking", "pay now", "place order", "submit payment"]}]
+}
