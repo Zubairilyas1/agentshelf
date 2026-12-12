@@ -11,12 +11,12 @@ const AgentTrack3D = lazy(() => import('../components/AgentTrack3D'))
 /* Landing palette (scoped): Blueprint #0E1726 · Deck #142036 · Rule #243352 · Chalk #EEF1F6 · Haze #A3AEC2
    · Test yellow #F7C948 · Drop red #FF6B5B */
 
-const PATH: Record<StageId, { verb: string; does: string; breaks: string }> = {
-  search: { verb: 'Search', does: 'The agent turns a real need into queries and looks at the top three results.', breaks: 'robots.txt blocks AI crawlers, no sitemap, thin page copy.' },
-  fetch: { verb: 'Fetch', does: 'It opens your pages with an AI-agent user agent, not a browser.', breaks: 'Bot walls, timeouts, content that only exists after JavaScript.' },
-  read: { verb: 'Read', does: 'It reads the page and answers questions about your facts: hours, fees, policies.', breaks: 'Facts inside images, injected by scripts, or hidden behind tabs.' },
-  choose: { verb: 'Choose', does: 'Three models pick one business from a shuffled, anonymised shelf of five.', breaks: 'Missing proof for the user’s need, vague claims, no price.' },
-  act: { verb: 'Act', does: 'A browser agent tries to book, and must stop before the final button.', breaks: 'Pop-ups with no close button, unlabeled pickers, dead ends.' },
+const PATH: Record<StageId, { verb: string; does: string }> = {
+  search: { verb: 'Search', does: 'Does the agent find you?' },
+  fetch: { verb: 'Fetch', does: 'Can it open your pages?' },
+  read: { verb: 'Read', does: 'Does it see your facts?' },
+  choose: { verb: 'Choose', does: 'Does it pick you?' },
+  act: { verb: 'Act', does: 'Can it book?' },
 }
 
 function Marker({ size = 28 }: { size?: number }) {
@@ -55,7 +55,6 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
   const fix = state?.fix_pack?.fixes.find((f) => f.kind === 'choose_copy') ?? state?.fix_pack?.fixes.find((f) => (f.claims ?? []).length > 0)
   const facts = new Map((state?.fact_sheet?.facts ?? []).map((f) => [f.id, f]))
   const finding = before?.firewall?.findings.find((f) => f.rule === 'hidden_text' || f.rule === 'agent_instruction')
-  const sig = v?.comparisons.filter((c) => c.significant) ?? []
 
   return (
     <div className="landing min-h-screen bg-[#0e1726] text-[#eef1f6]">
@@ -87,8 +86,7 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
         <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25, duration: 0.6 }}
           className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[52ch] text-lg leading-relaxed text-[#a3aec2]">
-            Every dot below is a simulated agent visit to Lab Dental Care, a fictional clinic. Each gate lets agents through at the
-            rate we measured with real models. The red ones are the customers that site never sees.
+            Each dot is an agent visiting a clinic. Red ones never make it.
           </p>
           <div className="flex shrink-0 gap-3">
             <button type="button" onClick={() => go('overview')}
@@ -147,10 +145,7 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
         <h2 id="path-title" className="max-w-[22ch] font-display text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] font-semibold tracking-[-0.02em] [text-wrap:balance]">
           Five gates stand between a question and a booking.
         </h2>
-        <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-[#a3aec2]">
-          The band shows how much of the agent traffic is still with you after each gate. Its thickness is the measured
-          survival rate, not an illustration.
-        </p>
+        <p className="mt-4 text-lg text-[#a3aec2]">Band thickness = agents still with you.</p>
 
         <div className="mt-12">
           <FlowBand before={survival.before} after={survival.after} />
@@ -165,14 +160,8 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
                     <span className="font-display text-4xl font-semibold text-[#243352]" aria-hidden>{i + 1}</span>
                     <span className="font-display text-2xl font-semibold">{PATH[s].verb}</span>
                   </p>
-                  <p className="text-[15px] leading-relaxed text-[#eef1f6]/90">{PATH[s].does}</p>
-                  <p className="text-sm leading-relaxed text-[#a3aec2]"><span className="text-[#eef1f6]">What usually breaks:</span> {PATH[s].breaks}</p>
-                  {r && (
-                    <blockquote className="border-l-2 border-[#ff6b5b] pl-3 text-sm leading-relaxed text-[#eef1f6]">
-                      “{(r.examples?.[0] ?? '').replace(/[:\s]+$/, '').length > 24 ? r.examples![0] : r.label}”
-                      <footer className="mt-1 text-xs text-[#a3aec2]">{r.label}, seen in this audit</footer>
-                    </blockquote>
-                  )}
+                  <p className="text-[15px] text-[#a3aec2]">{PATH[s].does}</p>
+                  {r && <p className="border-l-2 border-[#ff6b5b] pl-3 text-sm text-[#eef1f6]">{r.label}</p>}
                   {b && (
                     <p className="mt-auto text-sm text-[#a3aec2]">
                       Before <span className="font-semibold text-[#eef1f6] tabular-nums">{pct(b.rate)}</span>
@@ -194,22 +183,20 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
               Fixes may only say what the owner confirmed.
             </h2>
             <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-[#a3aec2]">
-              Each leak gets a fix: a robots.txt, a sitemap, structured data, plain-text facts, a calmer booking form. Any sentence
-              written by a model must cite a confirmed fact. Sentences that cannot are cut before you ever see them.
+              Every sentence cites a fact the owner confirmed. Anything else is cut.
             </p>
             <dl className="mt-8 grid max-w-md grid-cols-3 gap-6">
               <div><dt className="text-sm text-[#a3aec2]">Fixes built</dt><dd className="font-display text-4xl font-semibold tabular-nums">{state?.fix_pack?.fixes.length ?? '–'}</dd></div>
               <div><dt className="text-sm text-[#a3aec2]">Confirmed facts</dt><dd className="font-display text-4xl font-semibold tabular-nums">{state?.fact_sheet ? (state.fact_sheet.facts ?? []).filter((f) => f.status === 'confirmed').length : '–'}</dd></div>
               <div><dt className="text-sm text-[#a3aec2]">Invented claims</dt><dd className="font-display text-4xl font-semibold tabular-nums">0</dd></div>
             </dl>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#a3aec2]">“Invented claims” is enforced by the Claim Verifier and checked in 50 adversarial test runs.</p>
           </div>
 
           {fix && (
             <figure className="rounded-[22px] border border-[#243352] bg-[#142036] p-6 sm:p-8">
               <figcaption className="text-sm text-[#a3aec2]">From this audit’s fix pack: <span className="text-[#eef1f6]">{fix.title}</span></figcaption>
               <ul className="mt-5 space-y-4">
-                {(fix.claims ?? []).slice(0, 5).map((c, i) => (
+                {(fix.claims ?? []).slice(0, 3).map((c, i) => (
                   <li key={i} className="text-[17px] leading-relaxed">
                     {c.text}
                     <span className="ml-2 inline-flex gap-1 align-middle">
@@ -242,8 +229,7 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
                 No hidden text. No prompt tricks. Not for you, not for anyone.
               </h2>
               <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-[#0e1726]/80">
-                The same firewall that catches competitors whispering to agents blocks any fix that would do it. It stopped all
-                20 seeded attacks in our tests.
+                Our firewall blocked 20 of 20 test attacks.
               </p>
             </div>
             {finding ? (
@@ -285,9 +271,7 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
           </div>
         ) : <p className="mt-6 text-lg text-[#a3aec2]">Verify has not run yet. Open the lab to apply fixes and measure again.</p>}
         <p className="mt-6 max-w-[70ch] text-sm leading-relaxed text-[#a3aec2]">
-          {sig.length > 0 ? `${sig.length} of ${v?.comparisons.length ?? 0} stages moved by more than chance. ` : ''}
-          We print “not yet conclusive” when the sample is too small to tell. Simulation-based estimates over fictional Lab sites;
-          no ranking position is guaranteed.
+          Simulated on fictional Lab sites. No ranking is guaranteed.
         </p>
       </section>
 

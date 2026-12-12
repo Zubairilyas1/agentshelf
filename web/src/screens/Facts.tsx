@@ -24,8 +24,8 @@ export default function Facts() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="UI-8 · truth lock" title="Fact Sheet">
-        The only source a fix may cite. Scraped facts stay unconfirmed until the owner confirms them; nothing is ever inferred.
+      <PageHeader title="Fact Sheet">
+        The only source a fix is allowed to cite.
       </PageHeader>
       {err && <p role="alert" className="rounded-xl border border-critical/40 bg-critical/10 px-4 py-2 text-sm">{err}</p>}
 
@@ -33,7 +33,7 @@ export default function Facts() {
         <Card>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <Eyebrow>{fs.site_id} · version {fs.version}</Eyebrow>
+              <Eyebrow>Version {fs.version}</Eyebrow>
               <h2 className="font-display text-xl font-semibold text-paper">
                 {(fs.facts ?? []).filter((f) => f.status === 'confirmed').length} of {(fs.facts ?? []).length} facts confirmed
               </h2>
@@ -68,7 +68,6 @@ export default function Facts() {
       )}
 
       <Card>
-        <Eyebrow>Fact requests</Eyebrow>
         <h2 className="font-display text-xl font-semibold text-paper">What the owner still needs to tell us</h2>
         <p className="mt-1 text-sm text-muted">Each request comes from a diagnosed gap. Adding a fact here marks it owner-confirmed.</p>
         {requests.length === 0 ? <p className="mt-4 text-sm text-faint">No open requests.</p> : (

@@ -51,13 +51,12 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
         <div className="grid gap-2 p-6 lg:grid-cols-[1fr_1.15fr] lg:p-8">
           <div className="flex flex-col justify-between gap-6">
             <div>
-              <Eyebrow>Audit {a.audit_id} · {a.status.toLowerCase()}</Eyebrow>
+              <Eyebrow>Latest audit, {(a.finished_at ?? a.started_at ?? '').slice(0, 10)}</Eyebrow>
               <h1 className="mt-2 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-paper sm:text-5xl">
-                Can AI agents find, read, choose <span className="text-signal">and book</span> {customerName}?
+                Can agents find, read, choose and book {customerName}?
               </h1>
               <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
-                Five stages, measured with real models against a closed Lab of fictional clinics. Each number carries its
-                sample size and confidence interval; stages we could not measure say so.
+                Five stages, measured with real models.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-6">
@@ -65,11 +64,11 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
               {after?.score && <ArrowRight className="text-faint" aria-hidden />}
               {after?.score && <ScoreGauge score={after.score.score} label="score after" tone="after" />}
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
+                <p className="flex items-center gap-1.5 text-sm text-muted">
                   Funnel yield <Tip text="Product of the measured stage rates: the share of agent journeys that survive every stage." />
                 </p>
                 <p className="font-display text-3xl font-semibold tabular text-paper">{pct(a.score?.funnel_yield ?? null, 1)}</p>
-                {after?.score && <p className="font-mono text-xs text-muted">after: <span className="text-after">{pct(after.score.funnel_yield, 1)}</span></p>}
+                
               </div>
             </div>
           </div>
@@ -87,19 +86,17 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
           return (
             <Card key={s} tilt className="flex flex-col gap-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] text-faint">0{m.n} · {m.label.toUpperCase()}</span>
+                <span className="text-sm text-muted">{m.label}</span>
                 <Tip text={m.tip} />
               </div>
               <p className="font-display text-3xl font-semibold tabular text-paper">
                 {r ? pct(r.rate) : <span className="text-lg text-faint">not measured</span>}
               </p>
-              <p className="text-xs text-muted">{m.metric}</p>
               {r && (
-                <p className="font-mono text-[11px] text-faint">
-                  {r.numerator}/{r.denominator} · {ciText(r)}
+                <p className="text-xs text-faint" title={ciText(r)}>
+                  {r.numerator} of {r.denominator}{r.preliminary ? ', small sample' : ''}
                 </p>
               )}
-              {r?.preliminary && <Badge tone="warn" className="w-fit">preliminary · n &lt; 30</Badge>}
             </Card>
           )
         })}
@@ -109,7 +106,6 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <Eyebrow>Stage 4 · competitor comparison</Eyebrow>
               <h2 className="font-display text-xl font-semibold text-paper">Who the agents picked</h2>
             </div>
             <ViewToggle table={table} onChange={setTable} />
@@ -121,15 +117,10 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
               ))}
             </Table>
           ) : <WinsChart rows={wins} />}
-          {choose && (
-            <p className="mt-2 font-mono text-[11px] text-faint">
-              {choose.split} split · {choose.n_options} options on the shelf · fair share {pct(choose.fair_share)} · position bias {choose.position_bias_index.toFixed(2)}
-            </p>
-          )}
+          {choose && <p className="mt-2 text-xs text-faint">Fair share is {pct(choose.fair_share)} with {choose.n_options} options.</p>}
         </Card>
 
         <Card>
-          <Eyebrow>Diagnosis</Eyebrow>
           <h2 className="font-display text-xl font-semibold text-paper">Biggest leaks</h2>
           <ol className="mt-3 space-y-2">
             {top.length === 0 && <li className="text-sm text-faint">No reasons computed yet.</li>}
@@ -138,7 +129,7 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
                 <span className="font-display text-2xl leading-none font-semibold text-faint">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-paper"><Badge tone="signal">{r.code}</Badge> <span className="ml-1">{r.label}</span></p>
-                  <p className="mt-1 font-mono text-[11px] text-faint">{r.stage} · impact {r.impact.toFixed(2)} · share {pct(r.share)}</p>
+                  <p className="mt-1 text-xs text-faint">{STAGE_META[r.stage as keyof typeof STAGE_META]?.label ?? 'All stages'}, impact {r.impact.toFixed(2)}</p>
                 </div>
               </li>
             ))}
@@ -150,12 +141,6 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
         </Card>
       </div>
 
-      {(a.notes ?? []).length > 0 && (
-        <Card>
-          <Eyebrow>Run notes</Eyebrow>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">{(a.notes ?? []).map((n, i) => <li key={i}>{n}</li>)}</ul>
-        </Card>
-      )}
     </div>
   )
 }
@@ -163,7 +148,6 @@ export default function Overview({ go }: { go: (s: ScreenId) => void }) {
 function Hero() {
   return (
     <Card className="p-8">
-      <Eyebrow>AgentRank Lab</Eyebrow>
       <h1 className="mt-2 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-paper sm:text-5xl">
         Crash-test your website <span className="text-signal">for AI agents</span>.
       </h1>

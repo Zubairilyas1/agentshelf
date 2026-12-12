@@ -55,14 +55,11 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
 function Brand() {
   return (
     <a href="#/" className="flex items-center gap-2.5" aria-label="AgentRank Lab home">
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#1a1e26" />
-        <path d="M6 8h20l-4 5H10zM10 15h12l-3 4h-6zM13 21h6l-2 4h-2z" fill="#ff7a3d" />
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden>
+        <circle cx="16" cy="16" r="15" fill="#0e1726" stroke="#f7c948" strokeWidth="2" />
+        <path d="M16 1a15 15 0 0 1 15 15H16zM16 31A15 15 0 0 1 1 16h15z" fill="#f7c948" />
       </svg>
-      <span className="leading-none">
-        <span className="block font-display text-[17px] font-semibold tracking-tight text-paper">AgentRank Lab</span>
-        <span className="font-mono text-[10px] tracking-[0.14em] text-faint uppercase">crash-test for agent traffic</span>
-      </span>
+      <span className="font-display text-lg font-semibold tracking-tight text-paper">AgentRank Lab</span>
     </a>
   )
 }
@@ -95,8 +92,8 @@ export default function App() {
     <div className="lab-grid min-h-screen">
       {lab.source === 'mock' && (
         <div className="hazard">
-          <p className="mx-auto w-fit bg-ink px-3 py-1 text-center font-mono text-xs font-semibold tracking-widest text-warn">
-            MOCK DATA · NOT REAL RESULTS
+          <p className="mx-auto w-fit bg-ink px-3 py-1 text-center text-xs font-semibold text-warn">
+            Mock data, not real results
           </p>
         </div>
       )}
@@ -151,16 +148,16 @@ export default function App() {
           </button>
           {groups.map((g) => (
             <div key={g} className="mb-5">
-              <p className="mb-1.5 px-3 font-mono text-[10px] tracking-[0.18em] text-faint uppercase">{g}</p>
+              <p className="mb-1.5 px-3 text-xs text-faint">{g}</p>
               <ul className="space-y-0.5">
                 {NAV.filter((n) => n.group === g).map((n) => {
                   const active = n.id === screen
                   return (
                     <li key={n.id}>
                       <a href={`#/${n.id}`} onClick={() => setNavOpen(false)} aria-current={active ? 'page' : undefined}
-                        className={clsx('relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors',
+                        className={clsx('relative flex items-center gap-2.5 rounded-full px-3.5 py-2 text-sm transition-colors',
                           active ? 'text-paper' : 'text-muted hover:text-paper')}>
-                        {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-xl border border-line bg-panel" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                        {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-panel" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
                         <n.icon size={16} aria-hidden />
                         <span className="relative">{n.label}</span>
                         {active && <span className="relative ml-auto h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
@@ -171,9 +168,6 @@ export default function App() {
               </ul>
             </div>
           ))}
-          <div className="mt-6 rounded-xl border border-line p-3 text-[11px] leading-relaxed text-faint">
-            All Lab sites are fictional fixtures served on localhost. Nothing here touches a real business.
-          </div>
         </nav>
 
         {/* ---------- main ---------- */}
