@@ -136,3 +136,17 @@ def test_template_selection_filters_sites_and_validates(tmp_path, monkeypatch): 
     with pytest.raises(ValueError):
         pipeline.load_lab("before", "ecommerce")
     assert pipeline.owner_facts_path("ecommerce").name == "ecommerce_true_facts.json"
+
+
+def test_registered_lab_sites_have_unique_ports_and_folders():  # issue #41
+    from pathlib import Path
+    root = Path(pipeline.__file__).resolve().parents[1]
+    entries = json.loads((root / "lab" / "sites.json").read_text(encoding="utf-8"))
+    assert len({e["port"] for e in entries}) == len(entries)
+    for e in entries:
+        assert (root / "lab" / "sites" / e["folder"] / "index.html").is_file(), e["folder"]
+    assert pipeline.available_templates() == ["clinic", "ecommerce", "saas"]
+    for template in ("clinic", "ecommerce", "saas"):
+        for phase in ("before", "after"):
+            sites = pipeline.load_sites(phase, template)
+            assert sum(s.role == "customer" for s in sites) == 1 and len(sites) >= 3
