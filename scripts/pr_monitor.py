@@ -148,7 +148,10 @@ def once() -> None:
 if __name__ == "__main__":
     log(f"PR monitor watching {REPO} (base: dev, every {POLL_S}s)")
     while True:
-        once()
+        try:
+            once()
+        except Exception as e:  # noqa: BLE001 - network blips must not kill the monitor
+            log(f"poll failed, retrying next cycle: {type(e).__name__}: {str(e)[:200]}")
         if "--once" in sys.argv:
             break
         time.sleep(POLL_S)
