@@ -38,10 +38,14 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
   const before = state?.audit_before
   const after = state?.audit_after
   const v = state?.verify
-  const rateOf = (a: typeof before, s: StageId) => a?.score?.stage_rates?.[s] ?? null
+  // a stage with no attempts (0 of 0, e.g. a run cut short) is not measured, not 0%
+  const rateOf = (a: typeof before, s: StageId) => {
+    const r = a?.score?.stage_rates?.[s]
+    return r && r.denominator > 0 ? r : null
+  }
   const hasAfter = Boolean(after?.score)
   const shown = phase === 'after' && hasAfter ? after : before
-  const trackRates = STAGES.map((s) => rateOf(shown, s)?.rate ?? 1)
+  const trackRates = useMemo(() => STAGES.map((s) => rateOf(shown, s)?.rate ?? null), [shown]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const survival = useMemo(() => {
     const run = (a: typeof before) => {
@@ -103,7 +107,7 @@ export default function Landing({ go }: { go: (s: ScreenId) => void }) {
         <motion.figure initial={reduce ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35, duration: 0.9 }}
           className="relative mt-10 overflow-hidden rounded-[28px] border border-[#243352] bg-[radial-gradient(ellipse_at_50%_0%,#18284a_0%,#0e1726_70%)]">
           <div className="h-[300px] sm:h-[380px]" aria-hidden>
-            <Suspense fallback={null}><AgentTrack3D rates={trackRates} paused={paused} /></Suspense>
+            <Suspense fallback={null}><AgentTrack3D rates={trackRates} labels={STAGES.map((s) => PATH[s].verb)} paused={paused} /></Suspense>
           </div>
           <div className="grid grid-cols-5 border-t border-[#243352]">
             {STAGES.map((s) => {
