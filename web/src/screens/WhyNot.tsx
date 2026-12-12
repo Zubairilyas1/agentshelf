@@ -47,7 +47,7 @@ export default function WhyNot({ go }: { go: (s: ScreenId) => void }) {
 
               {r.examples && r.examples.length > 0 && (
                 <ul className="space-y-1.5">
-                  {r.examples.slice(0, 1).map((e, k) => (
+                  {r.examples.filter((e) => !/:\s*$/.test(e)).slice(0, 1).map((e, k) => (
                     <li key={k} className="flex gap-2 rounded-lg bg-raised/60 px-3 py-2 text-xs leading-relaxed text-muted">
                       <Quote size={12} className="mt-0.5 shrink-0 text-faint" aria-hidden />
                       <span className="break-words">{e}</span>

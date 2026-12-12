@@ -36,7 +36,7 @@ export function ScoreGauge({ score, label, tone = 'signal', size = 180 }: {
         })}
       </svg>
       <figcaption className="absolute inset-0 flex flex-col items-center justify-center pt-2">
-        <span className="font-display text-5xl font-semibold tracking-tight tabular text-paper">{score === null ? '—' : Math.round(score)}</span>
+        <span className={`font-display ${size < 150 ? 'text-3xl' : 'text-5xl'} font-semibold tracking-tight tabular text-paper`}>{score === null ? '—' : Math.round(score)}</span>
         <span className="mt-0.5 text-xs text-muted">{label}</span>
       </figcaption>
     </figure>

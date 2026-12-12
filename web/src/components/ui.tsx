@@ -86,7 +86,7 @@ const TONE: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold', TONE[tone], className)}>
+    <span className={clsx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', TONE[tone], className)}>
       {children}
     </span>
   )
@@ -156,7 +156,7 @@ export function Table({ head, children, caption }: { head: ReactNode[]; children
             {head.map((h, i) => <th key={i} scope="col" className="px-3 py-2 font-medium">{h}</th>)}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/70 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-top">{children}</tbody>
+        <tbody className="divide-y divide-line/70 [&_td]:px-3 [&_td]:py-3 [&_td]:align-top [&_tr]:transition-colors [&_tr:hover]:bg-raised/40">{children}</tbody>
       </table>
     </div>
   )
