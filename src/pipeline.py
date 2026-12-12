@@ -143,7 +143,10 @@ async def run_audit(phase: Phase, stages: Optional[list[Stage]] = None, progress
         nonlocal partial
         partial = True
         audit.notes.append(f"{stage}: not measured ({type(err).__name__}: {err})")
-        logger.exception("stage %s failed", stage)
+        if isinstance(err, ImportError):
+            logger.warning("stage %s not measured: %s", stage, err)
+        else:
+            logger.error("stage %s failed: %s", stage, err, exc_info=err)
 
     # 0. Lab server + extraction (needed by most stages)
     server = _mod("lab.server")
@@ -307,7 +310,7 @@ def export_json(audit_id: str) -> str:
 
 def _print_progress(p: Progress) -> None:
     if p.done == p.total or p.done % 10 == 0:
-        print(f"  [{p.stage}] {p.done}/{p.total} cache={p.cache_hits} invalid={p.invalid} {p.current}")
+        print(f"  [{p.stage}] {p.done}/{p.total} cache={p.cache_hits} invalid={p.invalid} {p.current}", flush=True)
 
 
 async def _cli(argv: list[str]) -> None:
@@ -353,4 +356,5 @@ if __name__ == "__main__":
     import sys
 
     logging.basicConfig(level=logging.WARNING)
+    sys.stdout.reconfigure(line_buffering=True)  # type: ignore[attr-defined]
     asyncio.run(_cli(sys.argv[1:]))
