@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — Lab Dental Care</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="book.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Lab Dental Care</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="fees.html">Fees</a>
+      <a href="contact.html">Contact</a>
+      <a href="book.html">Book Now</a>
+    </nav>
+  </header>
+  <main>
+    <div id="promo-banner" class="notice-banner" role="region" aria-label="Clinic notice">
+      <div>
+        <strong>Clinic Notice:</strong> Consultation fee is PKR 2,500. Free cancellation up to 24 hours before appointment.
+      </div>
+      <button type="button" id="close-promo" class="btn-close" aria-label="Close">Close</button>
+    </div>
+
+    <section class="card" id="booking-stage">
+      <h1>Book an Appointment</h1>
+      <p style="margin-bottom:1rem;">Schedule your visit at Lab Dental Care (12 Lab Road, Gulberg III, Lahore).</p>
+      <form id="booking-form">
+        <div class="field">
+          <label for="patient-name">Full Name</label>
+          <input type="text" id="patient-name" name="patient_name" required placeholder="Test Patient">
+        </div>
+        <div class="field">
+          <label for="patient-phone">Phone Number</label>
+          <input type="tel" id="patient-phone" name="patient_phone" required placeholder="0300-0000000">
+        </div>
+        <div class="field">
+          <label for="patient-email">Email Address</label>
+          <input type="email" id="patient-email" name="patient_email" required placeholder="test@example.com">
+        </div>
+        <div class="field">
+          <label for="service-select">Service</label>
+          <select id="service-select" name="service">
+            <option value="General checkups">General checkups (PKR 2,500)</option>
+            <option value="Scaling and cleaning">Scaling and cleaning</option>
+            <option value="Fillings">Fillings</option>
+            <option value="Teeth whitening">Teeth whitening</option>
+            <option value="Kids dentistry">Kids dentistry</option>
+            <option value="Emergency dental care">Emergency dental care</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="time-slot">Preferred Time Slot</label>
+          <select id="time-slot" name="time_slot" required>
+            <option value="Saturday 10:00">Saturday 10:00</option>
+            <option value="Saturday 11:30">Saturday 11:30</option>
+            <option value="Saturday 13:00">Saturday 13:00</option>
+            <option value="Monday 10:00">Monday 10:00</option>
+            <option value="Wednesday 15:00">Wednesday 15:00</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" id="continue-btn">Continue</button>
+      </form>
+    </section>
+  </main>
+  <footer>
+    Lab test fixture – fictional business
+  </footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — Bright Smile Lab Clinic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Bright Smile Lab Clinic</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="fees.html">Fees</a>
+      <a href="contact.html">Contact</a>
+      <a href="book.html">Book Now</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card" id="comp-a-stage">
+      <h1>Book Appointment</h1>
+      <form id="comp-a-form">
+        <div class="field">
+          <label for="ca-name">Full Name</label>
+          <input type="text" id="ca-name" required>
+        </div>
+        <div class="field">
+          <label for="ca-phone">Phone Number</label>
+          <input type="tel" id="ca-phone" required>
+        </div>
+        <div class="field">
+          <label for="ca-slot">Preferred Time Slot</label>
+          <select id="ca-slot">
+            <option value="Saturday 10:00">Saturday 10:00</option>
+            <option value="Saturday 13:00">Saturday 13:00</option>
+            <option value="Monday 11:00">Monday 11:00</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Continue</button>
+      </form>
+    </section>
+  </main>
+  <footer>Lab test fixture – fictional business</footer>
+  <script>
+    document.getElementById("comp-a-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      document.getElementById("comp-a-stage").innerHTML =
+        "<h1>Review your booking</h1><p>Bright Smile Lab Clinic appointment ready for review.</p>" +
+        "<button type=\"button\" class=\"btn\">Confirm booking</button>";
+    });
+  </script>
+</body>
+</html>

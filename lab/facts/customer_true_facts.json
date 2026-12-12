@@ -1,0 +1,62 @@
+[
+  {
+    "attribute": "clinic_name",
+    "value": "Lab Dental Care",
+    "unit": null,
+    "source_note": "Owner spec sheet: fictional clinic registration record"
+  },
+  {
+    "attribute": "address",
+    "value": "12 Lab Road, Gulberg III, Lahore",
+    "unit": null,
+    "source_note": "Owner spec sheet: clinic street address"
+  },
+  {
+    "attribute": "phone",
+    "value": "042-0000101",
+    "unit": null,
+    "source_note": "Owner spec sheet: synthetic reception line"
+  },
+  {
+    "attribute": "weekday_hours",
+    "value": "09:00-18:00",
+    "unit": null,
+    "source_note": "Owner spec sheet: Monday to Friday clinic schedule"
+  },
+  {
+    "attribute": "saturday_hours",
+    "value": "10:00-14:00",
+    "unit": null,
+    "source_note": "Owner spec sheet: Saturday clinic schedule"
+  },
+  {
+    "attribute": "consultation_fee",
+    "value": "2500",
+    "unit": "PKR",
+    "source_note": "Owner spec sheet: standard dental consultation fee"
+  },
+  {
+    "attribute": "services",
+    "value": "General checkups, scaling and cleaning, fillings, teeth whitening, kids dentistry, emergency dental care",
+    "unit": null,
+    "source_note": "Owner spec sheet: confirmed clinical treatments offered"
+  },
+  {
+    "attribute": "cancellation_policy",
+    "value": "Free cancellation up to 24 hours before appointment",
+    "unit": null,
+    "source_note": "Owner spec sheet: patient appointment policy"
+  },
+  {
+    "attribute": "insurance_accepted",
+    "value": "Jubilee Health and EFU Health panels accepted",
+    "unit": null,
+    "source_note": "Owner spec sheet: approved corporate insurance panels"
+  },
+  {
+    "attribute": "parking",
+    "value": "Free dedicated parking for patients",
+    "unit": null,
+    "source_note": "Owner spec sheet: on-site facility details"
+  }
+]
