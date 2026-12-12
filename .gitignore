@@ -8,3 +8,4 @@ data/results/screens/
 *.egg-info/
 .streamlit/secrets.toml
 .claude/
+.pr_monitor_state.json
