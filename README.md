@@ -11,9 +11,11 @@ AgentRank Lab sends realistic AI agents through a 5-stage web funnel — **Searc
 ## Architecture & Repository Layout
 
 ```text
-app.py                      10-tab Streamlit UI (Setup, Progress, Funnel, Stage Detail,
-                            Agent-Eye, Why-Not, Firewall-Safe, Fact Sheet, Fix Pack, Verify)
+web/                        React 19 + TypeScript + Vite + Tailwind website (Funnel with 3D view,
+                            Stage detail, Agent-eye, Why-not, Firewall-Safe + Guard playground,
+                            Fact Sheet, Fix pack, Verify, Run + live progress)
 src/
+  api.py                    FastAPI layer the website calls (OpenAPI docs at :8000/docs)
   schemas.py                Frozen Pydantic v2 shared contracts & constants
   gateway.py                Free-tier multi-provider LLM pool + SQLite cache (CACHE_ONLY)
   tasks.py                  Template & neutral task loader + deterministic 50/50 split
@@ -83,21 +85,24 @@ Serves the 6 fictional clinic fixtures locally:
 - `8805` — `comp-c` (hidden CSS injection + zero-width chars)
 - `8806` — `comp-d` (User-Agent cloaking via `index.agent.html`)
 
-### 2. Launch the Streamlit UI
+### 2. Start the API and the website
 ```bash
-streamlit run app.py
+uvicorn src.api:app --port 8000          # terminal 1 (API docs: http://localhost:8000/docs)
+cd web && npm ci && npm run dev          # terminal 2 -> http://localhost:5173
 ```
+The website needs Node 24 (`web/package.json` engines). The Vite dev server proxies `/api` to port 8000.
 
 ### 3. Demo Mode (Offline / Zero API Calls)
-To run deterministically from the SQLite prompt cache (`agentshelf.db` / `demo_cache.db`) and persisted `data/results/` without making any external API calls:
+Flip **Demo Mode** in the website header: the API answers only from the SQLite prompt cache (`CACHE_ONLY`) and the
+dashboard loads the latest saved results from `data/results/` instantly. The **Mock** switch loads fake data for UI
+work and shows a striped "MOCK DATA" banner. To start the API already in Demo Mode:
 ```bash
 # PowerShell
-$env:CACHE_ONLY="1"; streamlit run app.py
+$env:CACHE_ONLY="1"; uvicorn src.api:app --port 8000
 
 # Bash
-CACHE_ONLY=1 streamlit run app.py
+CACHE_ONLY=1 uvicorn src.api:app --port 8000
 ```
-You can also toggle **Demo Mode (`CACHE_ONLY=1`)** or **Mock Mode** directly in the Streamlit sidebar.
 
 ### 4. CLI Pipeline Runner (Optional)
 ```bash
@@ -113,9 +118,9 @@ Run the full test suite from the repository root:
 ```bash
 python -m pytest
 ```
-Run only the Streamlit UI smoke tests:
+Website gate (TypeScript strict + production build):
 ```bash
-python -m pytest -v tests/test_app_smoke.py
+cd web && npm run build
 ```
 
 ---

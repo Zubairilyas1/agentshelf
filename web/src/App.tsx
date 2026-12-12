@@ -1,84 +1,199 @@
-import { useCallback, useEffect, useState } from 'react'
-import { api, type Health, type State } from './api/client'
-import { Badge, FOOTER } from './components/ui'
-import AgentEye from './views/AgentEye'
-import Firewall from './views/Firewall'
-import FixPackView from './views/FixPack'
-import Overview from './views/Overview'
-import RunAudit from './views/RunAudit'
-import Verify from './views/Verify'
-import WhyNot from './views/WhyNot'
+import { useEffect, useState, type ComponentType } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import {
+  Activity, Eye, FileCheck2, FlaskConical, Gauge, Layers, Menu, ScanSearch, ShieldAlert, Sparkles, Wrench, X,
+} from 'lucide-react'
+import clsx from 'clsx'
+import { useLab } from './lib/store'
+import Overview from './screens/Overview'
+import Run from './screens/Run'
+import Stages from './screens/Stages'
+import AgentEye from './screens/AgentEye'
+import WhyNot from './screens/WhyNot'
+import Firewall from './screens/Firewall'
+import Facts from './screens/Facts'
+import Fixes from './screens/Fixes'
+import Verify from './screens/Verify'
 
-const NAV = [
-  ['run', 'Run audit'], ['overview', 'Funnel'], ['why', 'Why-not'], ['eye', 'Agent-eye view'],
-  ['firewall', 'Firewall-Safe'], ['fix', 'Fact Sheet & Fixes'], ['verify', 'Verify'],
-] as const
-type Tab = (typeof NAV)[number][0]
+export type ScreenId = 'overview' | 'run' | 'stages' | 'eye' | 'whynot' | 'firewall' | 'facts' | 'fixes' | 'verify'
+
+const NAV: { id: ScreenId; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; group: string }[] = [
+  { id: 'overview', label: 'Funnel', icon: Gauge, group: 'Results' },
+  { id: 'stages', label: 'Stage detail', icon: Layers, group: 'Results' },
+  { id: 'eye', label: 'Agent-eye view', icon: Eye, group: 'Results' },
+  { id: 'whynot', label: 'Why-not board', icon: ScanSearch, group: 'Diagnose' },
+  { id: 'firewall', label: 'Firewall-Safe', icon: ShieldAlert, group: 'Diagnose' },
+  { id: 'facts', label: 'Fact Sheet', icon: FileCheck2, group: 'Fix' },
+  { id: 'fixes', label: 'Fix pack', icon: Wrench, group: 'Fix' },
+  { id: 'verify', label: 'Verify', icon: Sparkles, group: 'Fix' },
+  { id: 'run', label: 'Run an audit', icon: FlaskConical, group: 'Lab' },
+]
+
+const SCREENS: Record<ScreenId, ComponentType<{ go: (s: ScreenId) => void }>> = {
+  overview: Overview, run: Run, stages: Stages, eye: AgentEye, whynot: WhyNot,
+  firewall: Firewall, facts: Facts, fixes: Fixes, verify: Verify,
+}
+
+function readHash(): ScreenId {
+  const h = window.location.hash.replace('#/', '') as ScreenId
+  return h in SCREENS ? h : 'overview'
+}
+
+function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-xs text-muted" title={hint}>
+      <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
+        className={clsx('relative h-5 w-9 rounded-full border transition-colors', on ? 'border-signal bg-signal/25' : 'border-line bg-raised')}>
+        <motion.span layout className={clsx('absolute top-0.5 h-3.5 w-3.5 rounded-full', on ? 'right-0.5 bg-signal' : 'left-0.5 bg-faint')} />
+      </button>
+      {label}
+    </label>
+  )
+}
+
+function Brand() {
+  return (
+    <a href="#/overview" className="flex items-center gap-2.5">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
+        <rect width="32" height="32" rx="8" fill="#1a1e26" />
+        <path d="M6 8h20l-4 5H10zM10 15h12l-3 4h-6zM13 21h6l-2 4h-2z" fill="#ff7a3d" />
+      </svg>
+      <span className="leading-none">
+        <span className="block font-display text-[17px] font-semibold tracking-tight text-paper">AgentRank Lab</span>
+        <span className="font-mono text-[10px] tracking-[0.14em] text-faint uppercase">crash-test for agent traffic</span>
+      </span>
+    </a>
+  )
+}
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('overview')
-  const [health, setHealth] = useState<Health | null>(null)
-  const [state, setState] = useState<State | null>(null)
-  const [mock, setMock] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-
-  const load = useCallback(async (useMock = mock) => {
-    try {
-      setState(await (useMock ? api.mockState() : api.state()))
-      setErr(null)
-    } catch (e) { setErr(String(e)) }
-  }, [mock])
+  const lab = useLab()
+  const [screen, setScreen] = useState<ScreenId>(readHash)
+  const [navOpen, setNavOpen] = useState(false)
 
   useEffect(() => {
-    api.health().then(setHealth).catch((e) => setErr(`API not reachable: ${e}`))
-    void load(false)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    const on = () => setScreen(readHash())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
 
-  const toggleMock = () => { const m = !mock; setMock(m); void load(m) }
-  const toggleDemo = async () => { if (health) { setHealth(await api.setDemoMode(!health.cache_only)); void load(false) } }
+  const go = (s: ScreenId) => {
+    window.location.hash = `/${s}`
+    setNavOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
-  const before = state?.audit_before
-  const auditId = before?.audit_id
+  const Screen = SCREENS[screen]
+  const h = lab.health
+  const providers = h ? Object.entries(h.provider_status) : []
+  const models = lab.state?.audit_before?.models ?? h?.slots ?? []
+  const groups = [...new Set(NAV.map((n) => n.group))]
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {mock && <div className="bg-amber-400 px-4 py-1 text-center text-sm font-semibold">MOCK DATA: illustrative only, not real results</div>}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <div>
-            <h1 className="text-xl font-bold">AgentRank <span className="text-indigo-600">Lab</span></h1>
-            <p className="text-sm text-slate-500">The crash-test for agent traffic: can AI agents find, read, choose and use your website?</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            {health && <Badge tone="blue">models: {health.slots.join(', ') || 'none'}</Badge>}
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!health?.cache_only} onChange={toggleDemo} disabled={!health} />Demo Mode</label>
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={mock} onChange={toggleMock} />Mock</label>
-            <button type="button" className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50" onClick={() => load()}>Refresh</button>
+    <div className="lab-grid min-h-screen">
+      {lab.source === 'mock' && (
+        <div className="hazard">
+          <p className="mx-auto w-fit bg-ink px-3 py-1 text-center font-mono text-xs font-semibold tracking-widest text-warn">
+            MOCK DATA · NOT REAL RESULTS
+          </p>
+        </div>
+      )}
+
+      {/* ---------- header bar ---------- */}
+      <header className="sticky top-0 z-40 border-b border-line bg-ink/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <button type="button" className="text-muted lg:hidden" aria-label="Open navigation" onClick={() => setNavOpen(true)}>
+            <Menu size={20} aria-hidden />
+          </button>
+          <Brand />
+          <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-2" aria-label="Provider status">
+              <Activity size={14} className={h ? 'text-good' : 'text-critical'} aria-hidden />
+              {h ? providers.map(([slot, st]) => (
+                <span key={slot} title={`${slot}: ${st}`}
+                  className={clsx('rounded-md border px-1.5 py-0.5 font-mono text-[10px]',
+                    st === 'ok' ? 'border-good/30 text-good' : st === 'no key' ? 'border-line text-faint line-through' : 'border-warn/40 text-warn')}>
+                  {slot}{st !== 'ok' && st !== 'no key' ? ` · ${st}` : ''}
+                </span>
+              )) : <span className="font-mono text-[11px] text-critical">API offline</span>}
+            </div>
+            {lab.estimate && (
+              <span className="hidden font-mono text-[11px] text-faint md:inline" title="Estimated LLM calls and cost for one before-audit (NFR-C2)">
+                est. {lab.estimate.llm_calls} calls · ${lab.estimate.usd.toFixed(2)}
+              </span>
+            )}
+            <Switch on={Boolean(h?.cache_only)} onChange={(v) => void lab.setDemoMode(v)} label="Demo Mode"
+              hint="Demo Mode: answer only from the cache and load the latest saved results instantly (CACHE_ONLY)." />
+            <Switch on={lab.source === 'mock'} onChange={(v) => void lab.load(v ? 'mock' : 'live')} label="Mock"
+              hint="Fake data for UI development. A MOCK DATA banner is shown while on." />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6">
-          {NAV.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setTab(id)}
-              className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${tab === id ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
-              {label}
-            </button>
-          ))}
-        </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-6">
-        {err && <p className="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{err}</p>}
-        {tab === 'run' && <RunAudit onDone={() => { void load(false); setTab('overview') }} />}
-        {tab === 'overview' && <Overview audit={before} />}
-        {tab === 'why' && <WhyNot reasons={state?.reasons ?? []} onFix={() => setTab('fix')} />}
-        {tab === 'eye' && <AgentEye audit={before} mock={mock} />}
-        {tab === 'firewall' && <Firewall audit={before} />}
-        {tab === 'fix' && <FixPackView auditId={auditId} factSheet={state?.fact_sheet} pack={state?.fix_pack} mock={mock} onChange={() => load()} />}
-        {tab === 'verify' && <Verify auditId={auditId} pack={state?.fix_pack} verify={state?.verify} mock={mock} onDone={() => load()} />}
-        <footer className="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-500">
-          {FOOTER}{before ? ` Models: ${before.models.join(', ')}. Audit ${before.audit_id}.` : ''}
-        </footer>
-      </main>
+      <div className="mx-auto flex max-w-[1400px] gap-8 px-4 sm:px-6">
+        {/* ---------- left nav ---------- */}
+        <AnimatePresence>
+          {navOpen && (
+            <motion.div className="fixed inset-0 z-50 bg-black/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setNavOpen(false)} />
+          )}
+        </AnimatePresence>
+        <nav
+          aria-label="Screens"
+          className={clsx(
+            'fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-line bg-ink p-5 transition-transform lg:sticky lg:top-[61px] lg:z-0 lg:h-[calc(100vh-61px)] lg:translate-x-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-8',
+            navOpen ? 'translate-x-0' : '-translate-x-full',
+          )}
+        >
+          <button type="button" className="mb-4 text-muted lg:hidden" aria-label="Close navigation" onClick={() => setNavOpen(false)}>
+            <X size={20} aria-hidden />
+          </button>
+          {groups.map((g) => (
+            <div key={g} className="mb-5">
+              <p className="mb-1.5 px-3 font-mono text-[10px] tracking-[0.18em] text-faint uppercase">{g}</p>
+              <ul className="space-y-0.5">
+                {NAV.filter((n) => n.group === g).map((n) => {
+                  const active = n.id === screen
+                  return (
+                    <li key={n.id}>
+                      <a href={`#/${n.id}`} onClick={() => setNavOpen(false)} aria-current={active ? 'page' : undefined}
+                        className={clsx('relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors',
+                          active ? 'text-paper' : 'text-muted hover:text-paper')}>
+                        {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-xl border border-line bg-panel" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                        <n.icon size={16} aria-hidden />
+                        <span className="relative">{n.label}</span>
+                        {active && <span className="relative ml-auto h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+          <div className="mt-6 rounded-xl border border-line p-3 text-[11px] leading-relaxed text-faint">
+            All Lab sites are fictional fixtures served on localhost. Nothing here touches a real business.
+          </div>
+        </nav>
+
+        {/* ---------- main ---------- */}
+        <main className="min-w-0 flex-1 py-8">
+          {lab.error && (
+            <div role="alert" className="mb-4 rounded-xl border border-critical/40 bg-critical/10 px-4 py-2.5 text-sm text-paper">
+              {lab.error}
+            </div>
+          )}
+          <AnimatePresence mode="wait">
+            <motion.div key={screen} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
+              <Screen go={go} />
+            </motion.div>
+          </AnimatePresence>
+
+          <footer className="mt-16 border-t border-line pt-5 pb-10 text-xs leading-relaxed text-faint">
+            Simulation-based estimates over fictional Lab sites. Models: {models.length ? models.join(', ') : 'none configured'}.
+            {' '}Date: {(lab.state?.audit_before?.finished_at ?? lab.state?.audit_before?.started_at ?? new Date().toISOString()).slice(0, 10)}.
+            {' '}No ranking position is guaranteed.
+          </footer>
+        </main>
+      </div>
     </div>
   )
 }
