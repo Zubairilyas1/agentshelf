@@ -369,6 +369,22 @@ def guard_scan(body: GuardScan) -> GuardReport:
     return fw.scan_text(body.text, context=body.context)
 
 
+class LiveCheckRequest(BaseModel):
+    url: str
+
+
+@app.post("/api/live/check")
+async def live_check(body: LiveCheckRequest):
+    """Passive live check of a public URL (robots.txt, one fetch, structured data, firewall). Never bypasses bot
+    protection and never runs Search/Choose/Act on third-party sites."""
+    from src.live import LiveCheckResult, live_check as run_live
+    try:
+        result: LiveCheckResult = await run_live(body.url)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return result
+
+
 @app.get("/api/mock/state", response_model=State)
 def mock_state() -> State:
     """FAKE data for UI development only. The UI must show a MOCK DATA banner when using it."""

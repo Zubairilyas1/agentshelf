@@ -16,8 +16,9 @@ import Facts from './screens/Facts'
 import Fixes from './screens/Fixes'
 import Verify from './screens/Verify'
 import Landing from './screens/Landing'
+import LiveCheck from './screens/LiveCheck'
 
-export type ScreenId = 'home' | 'overview' | 'run' | 'stages' | 'eye' | 'whynot' | 'firewall' | 'facts' | 'fixes' | 'verify'
+export type ScreenId = 'home' | 'overview' | 'run' | 'stages' | 'eye' | 'whynot' | 'firewall' | 'facts' | 'fixes' | 'verify' | 'live'
 
 const NAV: { id: ScreenId; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; group: string }[] = [
   { id: 'overview', label: 'Funnel', icon: Gauge, group: 'Results' },
@@ -29,11 +30,12 @@ const NAV: { id: ScreenId; label: string; icon: ComponentType<{ size?: number; '
   { id: 'fixes', label: 'Fix pack', icon: Wrench, group: 'Fix' },
   { id: 'verify', label: 'Verify', icon: Sparkles, group: 'Fix' },
   { id: 'run', label: 'Run an audit', icon: FlaskConical, group: 'Lab' },
+  { id: 'live', label: 'Live site check', icon: Activity, group: 'Lab' },
 ]
 
 const SCREENS: Record<ScreenId, ComponentType<{ go: (s: ScreenId) => void }>> = {
   home: Landing, overview: Overview, run: Run, stages: Stages, eye: AgentEye, whynot: WhyNot,
-  firewall: Firewall, facts: Facts, fixes: Fixes, verify: Verify,
+  firewall: Firewall, facts: Facts, fixes: Fixes, verify: Verify, live: LiveCheck,
 }
 
 function readHash(): ScreenId {
