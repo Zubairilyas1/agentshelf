@@ -9,3 +9,5 @@ data/results/screens/
 .streamlit/secrets.toml
 .claude/
 .pr_monitor_state.json
+data/results/*
+!data/results/.gitkeep

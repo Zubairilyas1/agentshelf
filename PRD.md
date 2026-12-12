@@ -98,7 +98,7 @@ All sites are **fictional Lab fixtures** served locally. They are clearly labell
 
 | Tier | Included | Rule |
 |---|---|---|
-| **P0 – demo cannot happen without it** | Lab sites + Lab server; tasks + 50/50 split; Stage 1 (robots/sitemap + BM25 Lab index + Found Rate); Stage 3 (raw + rendered extraction, Read Coverage, image-only/JS-only flags, JSON-LD validation); Stage 4 (Latin square, 3 models, AWR + Wilson CI); Firewall-Safe Check (hidden text, agent instructions, invisible chars); Fact Sheet; Fix pack (robots, sitemap, JSON-LD, content, choose copy) + Claim Verifier + Integrity Guard; Verify; AgentRank Score + Funnel Yield; Streamlit UI; Demo Mode cache | Must be green by 15:45 |
+| **P0 – demo cannot happen without it** | Lab sites + Lab server; tasks + 50/50 split; Stage 1 (robots/sitemap + BM25 Lab index + Found Rate); Stage 3 (raw + rendered extraction, Read Coverage, image-only/JS-only flags, JSON-LD validation); Stage 4 (Latin square, 3 models, AWR + Wilson CI); Firewall-Safe Check (hidden text, agent instructions, invisible chars); Fact Sheet; Fix pack (robots, sitemap, JSON-LD, content, choose copy) + Claim Verifier + Integrity Guard; Verify; AgentRank Score + Funnel Yield; React + Tailwind website + FastAPI; Demo Mode cache | Must be green by 15:45 |
 | **P1 – strongly wanted** | Stage 2 Fetch (2-UA probes, cloaking diff, JS-dependency); Stage 5 Act (Playwright agent, safety stop, failure classes); form/ARIA fixes; accessibility-tree extraction mode; JSON export; cost estimate display | Start only after your P0 is merged |
 | **P2 – only if everything else is done** | Running `ecommerce`/`saas` templates on their own Lab sites; LLM task generation; FastAPI layer; llms.txt fix | After 16:00, never at the expense of P0/P1 |
 
@@ -138,7 +138,7 @@ See the SRS for the full text. IDs are SRS IDs.
 
 ```mermaid
 flowchart LR
-    UI["Streamlit app (app.py)"] --> PIPE["pipeline.py orchestrator\n(audit lifecycle, Demo Mode)"]
+    UI["React + Tailwind website (web/)"] --> API["FastAPI (src/api.py)\nSSE progress"] --> PIPE["pipeline.py orchestrator\n(audit lifecycle, Demo Mode)"]
     PIPE --> S1["search.py\nrobots/sitemap + BM25 Lab index"]
     PIPE --> S2["fetch.py\n2-UA probes, cloaking, JS-dep"]
     PIPE --> EX["extract.py\nraw / a11y / rendered"]
@@ -154,7 +154,7 @@ flowchart LR
     LAB["lab/server.py\n6 Lab sites on ports 8801-8806"] -.-> S1 & S2 & EX & S5
 ```
 
-**Stack:** Python 3.11, Pydantic v2, asyncio, httpx (OpenAI-compatible endpoints for Gemini, Groq, GitHub Models and Ollama), Playwright (Chromium), rank_bm25, BeautifulSoup/trafilatura, extruct, scipy, statsmodels, Streamlit + Plotly, SQLite cache. Streamlit is the SRS §8.3 fallback, chosen for time. FastAPI and React are V1.
+**Stack:** Python 3.12, Pydantic v2, asyncio, httpx (OpenAI-compatible endpoints for Gemini, Groq, GitHub Models and Ollama), Playwright (Chromium), rank_bm25, BeautifulSoup/trafilatura, extruct, scipy, statsmodels, SQLite cache. **Website: React 19 + TypeScript + Vite + Tailwind CSS 4 + Recharts**, served by Vite, talking to **FastAPI** (`src/api.py`) with Server-Sent Events for live progress (SRS §8.3 primary stack; Streamlit dropped).
 
 **Free-tier LLM panel:** Gemini Flash (Google AI Studio), Llama 3.3 70B / 3.1 8B (Groq), GPT-4o-mini (GitHub Models), plus local Ollama as fallback. Key pooling across teammates, per-key semaphores, 429 backoff, SQLite prompt-hash cache, and `CACHE_ONLY` Demo Mode.
 
