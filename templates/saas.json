@@ -1,0 +1,17 @@
+{
+  "id": "saas",
+  "name": "B2B software",
+  "jsonld_type": "SoftwareApplication",
+  "fact_schema": [
+    {"attribute": "product_name", "question": "What is the software called?"},
+    {"attribute": "pricing", "question": "What pricing is stated?"},
+    {"attribute": "trial", "question": "Is there a trial?"},
+    {"attribute": "features", "question": "Which features are available?"},
+    {"attribute": "integrations", "question": "Which integrations are available?"},
+    {"attribute": "security", "question": "What security claims are stated?"},
+    {"attribute": "support", "question": "What support is offered?"},
+    {"attribute": "cancellation", "question": "How can a customer cancel?"}
+  ],
+  "task_hint": "Neutral small-team software evaluation requests covering price, fit, integrations and support.",
+  "goal_presets": [{"id": "trial", "name": "Reach trial review", "start_path": "/trial.html", "success_text": "Review your trial", "forbidden_text": ["start paid plan", "submit payment"]}]
+}

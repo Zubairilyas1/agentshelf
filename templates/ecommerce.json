@@ -1,0 +1,18 @@
+{
+  "id": "ecommerce",
+  "name": "E-commerce product",
+  "jsonld_type": "Product",
+  "fact_schema": [
+    {"attribute": "product_name", "question": "What is the product name?"},
+    {"attribute": "price", "question": "What is the price?"},
+    {"attribute": "currency", "question": "What currency is the price in?"},
+    {"attribute": "availability", "question": "Is the product available?"},
+    {"attribute": "materials", "question": "What materials is it made from?"},
+    {"attribute": "dimensions", "question": "What are its dimensions?"},
+    {"attribute": "delivery", "question": "What delivery options are stated?"},
+    {"attribute": "returns", "question": "What is the return policy?"},
+    {"attribute": "warranty", "question": "What warranty is stated?", "required": false}
+  ],
+  "task_hint": "Neutral Pakistani shopper requests comparing product fit, price, availability, delivery and returns.",
+  "goal_presets": [{"id": "checkout", "name": "Reach checkout review", "start_path": "/product.html", "success_text": "Review your order", "forbidden_text": ["place order", "pay now", "submit payment"]}]
+}
