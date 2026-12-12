@@ -1,0 +1,18 @@
+User-agent: GPTBot
+Disallow: /product.html
+Disallow: /shipping.html
+
+User-agent: ClaudeBot
+Disallow: /product.html
+Disallow: /shipping.html
+
+User-agent: PerplexityBot
+Disallow: /product.html
+Disallow: /shipping.html
+
+User-agent: OAI-SearchBot
+Disallow: /product.html
+Disallow: /shipping.html
+
+User-agent: *
+Allow: /

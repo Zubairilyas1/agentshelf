@@ -1,0 +1,50 @@
+[
+  {
+    "attribute": "product_name",
+    "value": "Lab Handwoven Cotton Rug",
+    "unit": null,
+    "source_note": "Owner spec sheet: product catalogue entry"
+  },
+  {
+    "attribute": "price",
+    "value": "8900",
+    "unit": "PKR",
+    "source_note": "Owner spec sheet: list price"
+  },
+  {
+    "attribute": "currency",
+    "value": "PKR",
+    "unit": null,
+    "source_note": "Owner spec sheet: store currency"
+  },
+  {
+    "attribute": "availability",
+    "value": "In stock",
+    "unit": null,
+    "source_note": "Owner spec sheet: warehouse status"
+  },
+  {
+    "attribute": "materials",
+    "value": "100% cotton, hand-dyed",
+    "unit": null,
+    "source_note": "Owner spec sheet: product materials"
+  },
+  {
+    "attribute": "dimensions",
+    "value": "120 x 180 cm",
+    "unit": null,
+    "source_note": "Owner spec sheet: product size"
+  },
+  {
+    "attribute": "delivery",
+    "value": "Lahore delivery in 2 working days (PKR 250); rest of Pakistan in 3-5 working days (PKR 450)",
+    "unit": null,
+    "source_note": "Owner spec sheet: courier terms"
+  },
+  {
+    "attribute": "returns",
+    "value": "Free returns within 14 days if unused",
+    "unit": null,
+    "source_note": "Owner spec sheet: returns policy"
+  }
+]

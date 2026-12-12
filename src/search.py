@@ -76,6 +76,18 @@ async def crawl_access(site: Site) -> CrawlAccess:
                        sitemap_valid=bool(urls), sitemap_url_count=len(urls), sitemap_fresh=fresh)
 
 
+def _query_text(item: object) -> str:
+    """A query may come back as a plain string or as an object such as {"query": "..."} (issue #21)."""
+    if isinstance(item, str):
+        return item.strip()
+    if isinstance(item, dict):
+        for key in ("query", "text", "q", "search"):
+            value = item.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    return ""
+
+
 async def derive_queries(tasks: list[Task]) -> dict[str, list[str]]:
     """Ask the shared gateway for two neutral queries; use task wording if no model is available."""
     queries: dict[str, list[str]] = {}
@@ -92,8 +104,8 @@ async def derive_queries(tasks: list[Task]) -> dict[str, list[str]]:
                     temperature=0, max_tokens=100, seed=42)
                 parsed = response.parsed or {}
                 proposed = parsed.get("queries", [])
-                if isinstance(proposed, list) and len(proposed) >= 2:
-                    clean = [str(q).strip() for q in proposed[:2] if isinstance(q, str) and q.strip()]
+                if isinstance(proposed, list):
+                    clean = [q for q in (_query_text(item) for item in proposed) if q][:2]
                     if len(clean) == 2:
                         queries[task.id] = clean
                         continue

@@ -57,3 +57,32 @@ async def test_bm25_ranking_and_found_rate_are_repeatable(monkeypatch: pytest.Mo
     crawl[0].blocked_paths["GPTBot"] = ["/"]
     blocked = search.build_lab_index(sites, pages, crawl)
     assert all(hit.site_id != "customer" for hit in blocked.search("Saturday parking", 3))
+
+
+async def test_derive_queries_accepts_object_items(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #21: models sometimes return [{"query": ...}] instead of plain strings."""
+    from src.schemas import LLMResponse
+
+    async def fake_chat_json(slot, system, user, **kwargs):  # noqa: ANN001, ANN003
+        items = [{"query": "dentist open saturday Lahore", "intent": "x"}, {"text": "dental clinic Lahore weekend"}]
+        return LLMResponse(text="{}", parsed={"queries": items}, provider="groq", model_id="test")
+
+    monkeypatch.setattr(search.gateway, "available_slots", lambda: ["groq"])
+    monkeypatch.setattr(search.gateway, "chat_json", fake_chat_json)
+    task = Task(id="T01", template="clinic", persona="p", need="saturday_visit", constraints=["Lahore"])
+    out = await search.derive_queries([task])
+    assert out["T01"] == ["dentist open saturday Lahore", "dental clinic Lahore weekend"]
+
+
+async def test_derive_queries_mixed_and_unusable_items(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.schemas import LLMResponse
+
+    async def fake_chat_json(slot, system, user, **kwargs):  # noqa: ANN001, ANN003
+        return LLMResponse(text="{}", parsed={"queries": [{"score": 1}, "kids dentist Lahore", {"query": " "}]},
+                           provider="groq", model_id="test")
+
+    monkeypatch.setattr(search.gateway, "available_slots", lambda: ["groq"])
+    monkeypatch.setattr(search.gateway, "chat_json", fake_chat_json)
+    task = Task(id="T05", template="clinic", persona="p", need="kids_dentist", constraints=["Lahore"])
+    out = await search.derive_queries([task])
+    assert out["T05"] == ["kids dentist dentist Lahore", "dentist Lahore"]   # only 1 usable -> fallback

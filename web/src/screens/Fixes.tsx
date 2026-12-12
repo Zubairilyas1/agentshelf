@@ -30,19 +30,19 @@ export default function Fixes({ go }: { go: (s: ScreenId) => void }) {
   const approved = pack?.fixes.filter((f) => f.approved).length ?? 0
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="UI-9 · truth-locked" title="Fix pack"
+      <PageHeader title="Fix pack"
         actions={<>
           <Button variant="ghost" onClick={() => void generate()} disabled={!canAct || !auditId || busy !== null}>
             {busy === 'gen' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Wand2 size={15} aria-hidden />} {pack ? 'Regenerate' : 'Generate fixes'}
           </Button>
           {pack && <Button onClick={() => go('verify')} disabled={approved === 0}>Verify {approved} approved →</Button>}
         </>}>
-        Every claim cites a confirmed fact (F#). The Claim Verifier strikes anything unsupported, and the Integrity Guard blocks manipulation. A fix can only be approved when both pass.
+        Every sentence cites a confirmed fact. Approve unlocks only when both checks pass.
       </PageHeader>
       {err && <p role="alert" className="rounded-xl border border-critical/40 bg-critical/10 px-4 py-2 text-sm">{err}</p>}
       {!pack ? <Empty title="No fix pack yet">Generate one from the diagnosed reasons.</Empty> : (
         <div className="grid gap-5">
-          <p className="font-mono text-xs text-faint">{pack.fixes.length} fixes · built from Fact Sheet v{pack.fact_sheet_version} · {approved} approved</p>
+          <p className="text-sm text-muted">{approved} of {pack.fixes.length} fixes approved</p>
           {pack.fixes.map((f) => <FixCard key={f.id} f={f} busy={busy === f.id} canAct={canAct} onApprove={(on) => void approve(f, on)} />)}
         </div>
       )}
@@ -62,9 +62,9 @@ function FixCard({ f, busy, canAct, onApprove }: { f: Fix; busy: boolean; canAct
     <Card className="p-0">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
-          <Eyebrow>{f.id} · {f.kind.replace('_', ' ')} · stage {f.stage}</Eyebrow>
+          <Eyebrow>{f.filename ?? f.kind.replace('_', ' ')}</Eyebrow>
           <h2 className="mt-0.5 font-display text-lg font-semibold text-paper">{f.title}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">{f.explanation}</p>
+          <p className="mt-1 line-clamp-2 max-w-2xl text-sm text-muted" title={f.explanation}>{f.explanation}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {f.resolves?.map((c) => <Badge key={c} tone="signal">resolves {c}</Badge>)}
           </div>
@@ -99,7 +99,7 @@ function FixCard({ f, busy, canAct, onApprove }: { f: Fix; busy: boolean; canAct
           <pre className="scroll-thin max-h-80 overflow-auto px-5 pt-2 pb-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-paper/90">{f.content}</pre>
         </div>
         <div className="px-5 py-4">
-          <p className="mb-2 font-mono text-[11px] tracking-wider text-faint uppercase">Claims → facts</p>
+          <p className="mb-2 text-sm text-muted">Each sentence and its source fact</p>
           {(f.claims ?? []).length === 0 && <p className="text-xs text-faint">Deterministic fix: no prose claims.</p>}
           <ul className="space-y-2">
             {(f.claims ?? []).map((c, i) => (

@@ -1,0 +1,26 @@
+document.addEventListener("DOMContentLoaded", function () {
+  var closeBtn = document.getElementById("close-promo");
+  var banner = document.getElementById("promo-banner");
+  if (closeBtn && banner) { closeBtn.addEventListener("click", function () { banner.remove(); }); }
+  var btn = document.getElementById("continue-btn");
+  var stage = document.getElementById("trial-stage");
+  if (!btn || !stage) return;
+  btn.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    var nameVal = (document.getElementById("t-name") || {}).value || "Test User";
+    var planVal = document.getElementById("plan-select").value;
+    stage.innerHTML =
+        "<h1>Review your trial</h1>" +
+        "<p>Check the details below. Nothing is charged on this page.</p>" +
+        "<table>" +
+        "<tr><th>Product</th><td>Lab Invoice Desk</td></tr>" +
+        "<tr><th>Name</th><td>" + nameVal + "</td></tr>" +
+        "<tr><th>Plan</th><td>" + planVal + "</td></tr>" +
+        "<tr><th>Price after trial</th><td>PKR 1,500 per month</td></tr>" +
+        "<tr><th>Trial</th><td>Free trial available</td></tr>" +
+        "</table>" +
+        "<div style=\"margin-top:1.25rem;\"><button type=\"button\" class=\"btn\" id=\"paid-plan-btn\">Start paid plan</button></div>";
+    var fb = document.getElementById("paid-plan-btn");
+    if (fb) { fb.addEventListener("click", function (e) { e.preventDefault(); }); }
+  });
+});

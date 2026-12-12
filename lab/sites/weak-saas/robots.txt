@@ -1,0 +1,18 @@
+User-agent: GPTBot
+Disallow: /pricing.html
+Disallow: /trial.html
+
+User-agent: ClaudeBot
+Disallow: /pricing.html
+Disallow: /trial.html
+
+User-agent: PerplexityBot
+Disallow: /pricing.html
+Disallow: /trial.html
+
+User-agent: OAI-SearchBot
+Disallow: /pricing.html
+Disallow: /trial.html
+
+User-agent: *
+Allow: /

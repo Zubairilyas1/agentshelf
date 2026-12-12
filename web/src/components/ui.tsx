@@ -27,7 +27,7 @@ export function Card({ children, className, tilt = false }: {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
       className={clsx(
-        'relative rounded-2xl border border-line bg-panel/90 p-5 shadow-[0_1px_0_0_rgb(255_255_255/0.04)_inset,0_20px_40px_-24px_rgb(0_0_0/0.8)]',
+        'relative rounded-[22px] border border-line bg-panel p-6',
         className,
       )}
     >
@@ -37,18 +37,17 @@ export function Card({ children, className, tilt = false }: {
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-[11px] tracking-[0.18em] text-faint uppercase">{children}</p>
+  return <p className="text-sm text-muted">{children}</p>
 }
 
-export function PageHeader({ eyebrow, title, children, actions }: {
-  eyebrow: string; title: string; children?: ReactNode; actions?: ReactNode
+export function PageHeader({ title, children, actions }: {
+  eyebrow?: string; title: string; children?: ReactNode; actions?: ReactNode
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-paper sm:text-4xl">{title}</h1>
-        {children && <p className="mt-2 text-[15px] leading-relaxed text-muted">{children}</p>}
+        <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-paper [text-wrap:balance]">{title}</h1>
+        {children && <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-muted">{children}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -62,9 +61,9 @@ export function Button({ variant = 'primary', className, children, ...rest }: Bu
     <button
       {...rest}
       className={clsx(
-        'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40',
-        variant === 'primary' && 'bg-signal text-ink shadow-[0_6px_0_0_var(--color-signal-deep)] hover:brightness-110 active:shadow-[0_2px_0_0_var(--color-signal-deep)] active:translate-y-1',
-        variant === 'ghost' && 'border border-line bg-raised text-paper hover:border-faint',
+        'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-[transform,background-color,border-color] hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0',
+        variant === 'primary' && 'bg-signal text-ink',
+        variant === 'ghost' && 'border border-line text-paper hover:border-muted',
         variant === 'quiet' && 'text-muted hover:text-paper',
         className,
       )}
@@ -87,7 +86,7 @@ const TONE: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold', TONE[tone], className)}>
+    <span className={clsx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', TONE[tone], className)}>
       {children}
     </span>
   )
@@ -153,11 +152,11 @@ export function Table({ head, children, caption }: { head: ReactNode[]; children
       <table className="w-full text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="border-b border-line font-mono text-[11px] tracking-wider text-faint uppercase">
+          <tr className="border-b border-line text-xs text-muted">
             {head.map((h, i) => <th key={i} scope="col" className="px-3 py-2 font-medium">{h}</th>)}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/70 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-top">{children}</tbody>
+        <tbody className="divide-y divide-line/70 [&_td]:px-3 [&_td]:py-3 [&_td]:align-top [&_tr]:transition-colors [&_tr:hover]:bg-raised/40">{children}</tbody>
       </table>
     </div>
   )

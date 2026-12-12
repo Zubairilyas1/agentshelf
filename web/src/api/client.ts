@@ -18,6 +18,14 @@ export type Health = S['Health']
 export type LabInfo = S['LabInfo']
 export type Extraction = S['Extraction']
 export type Rate = S['Rate']
+export type LiveCheckItem = {
+  stage: 'search' | 'fetch' | 'read' | 'firewall'; name: string; status: 'pass' | 'warn' | 'fail' | 'info'; detail: string; fix: string
+}
+export type LiveCheckResult = {
+  url: string; final_url: string; http_status: number; total_ms: number; title: string; robots_status: number
+  agent_blocked: boolean; jsonld_types: string[]; products_in_jsonld: number; prices_in_text: number
+  js_dependency: number | null; findings: Finding[]; checks: LiveCheckItem[]; score: number; note: string
+}
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...init })
@@ -59,6 +67,7 @@ const liveApi = {
   verify: (id: string) => req<VerifyResult | null>(`/api/audits/${id}/verify`),
   guardScan: (text: string) => post<GuardReport>('/api/guard/scan', { text, context: 'generated' }),
   exportUrl: (id: string) => `/api/audits/${id}/export`,
+  liveCheck: (url: string) => post<LiveCheckResult>('/api/live/check', { url }),
 }
 
 const staticApi: typeof liveApi = {
@@ -70,7 +79,7 @@ const staticApi: typeof liveApi = {
   state: () => snap<State>('state.json'),
   extractions: (_id: string, siteId = 'customer') => snap<Extraction[]>(`extractions-${siteId}.json`).catch(() => []),
   startAudit: readOnly, startVerify: readOnly, generateFixes: readOnly, approveFix: readOnly,
-  addFact: readOnly, confirmFact: readOnly, guardScan: readOnly,
+  addFact: readOnly, confirmFact: readOnly, guardScan: readOnly, liveCheck: readOnly,
   exportUrl: () => '/snapshot/state.json',
 }
 
