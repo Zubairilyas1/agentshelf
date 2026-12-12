@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { api, followJob, type Job, type Progress } from '../api/client'
 import { useLab } from '../lib/store'
 import { STAGES, STAGE_META, type StageId } from '../lib/format'
-import { Badge, Button, Card, Eyebrow, Meter, PageHeader, Table } from '../components/ui'
+import { Badge, Button, Card, Meter, PageHeader, Table } from '../components/ui'
 import type { ScreenId } from '../App'
 
 export default function Run({ go }: { go: (s: ScreenId) => void }) {
@@ -43,7 +43,7 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Setup · UI-1 / UI-2" title="Run an audit"
+      <PageHeader title="Run an audit"
         actions={
           <Button onClick={() => void start()} disabled={!canAct || running || stages.size === 0}
             title={source === 'mock' ? 'Switch off Mock to run against the real backend' : undefined}>
@@ -51,7 +51,7 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
             {running ? 'Audit running…' : 'Start audit'}
           </Button>
         }>
-        One customer, four competitors, one goal, twelve neutral tasks. Diagnosis tasks are visible; the verification half stays sealed until Verify so the fix can't be tuned to it.
+        One clinic, four competitors, twelve tasks. Half stay sealed until Verify.
       </PageHeader>
 
       {!canAct && (
@@ -66,7 +66,6 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <Eyebrow>Live progress · UI-3</Eyebrow>
               <h2 className="font-display text-xl font-semibold text-paper">
                 {job?.status === 'done' ? 'Audit complete' : job?.status === 'failed' ? 'Audit failed' : `Running ${latest?.stage ?? '…'}`}
               </h2>
@@ -100,7 +99,6 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
-          <Eyebrow>The shelf</Eyebrow>
           <h2 className="mb-3 font-display text-xl font-semibold text-paper">Customer and competitors</h2>
           <Table head={['Role', 'Site', 'Lab URL']} caption="Sites in this audit">
             {(lab?.sites ?? []).map((s) => (
@@ -120,7 +118,6 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
         </Card>
 
         <Card>
-          <Eyebrow>Stages</Eyebrow>
           <h2 className="mb-3 font-display text-xl font-semibold text-paper">What to measure</h2>
           <div className="grid gap-2">
             {STAGES.map((s) => {
@@ -128,7 +125,7 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
               return (
                 <label key={s} className={clsx('flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
                   on ? 'border-signal/50 bg-signal/5' : 'border-line hover:border-faint')}>
-                  <input type="checkbox" className="accent-[#ff7a3d]" checked={on} onChange={() => setStages((prev) => {
+                  <input type="checkbox" className="accent-[#f7c948]" checked={on} onChange={() => setStages((prev) => {
                     const n = new Set(prev)
                     if (n.has(s)) n.delete(s); else n.add(s)
                     return n
@@ -146,7 +143,6 @@ export default function Run({ go }: { go: (s: ScreenId) => void }) {
       <Card>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <Eyebrow>Tasks</Eyebrow>
             <h2 className="font-display text-xl font-semibold text-paper">Diagnosis tasks</h2>
           </div>
           <Badge><Lock size={11} aria-hidden /> {lab?.verification_task_count ?? 6} held-out tasks, hidden until Verify</Badge>

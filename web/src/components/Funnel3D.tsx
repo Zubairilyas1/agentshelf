@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import { STAGES, STAGE_META, pct, type StageId } from '../lib/format'
 
 /** Ordinal ramp of the accent hue: top stage lightest, deepest stage darkest (all clear 3:1 on the panel). */
-const RAMP = ['#ffc4a3', '#ffa271', '#ff7a3d', '#e2601f', '#b94a17']
+const RAMP = ['#fbe3a0', '#f9d474', '#f7c948', '#d9a92a', '#b5861a']
 
 export interface TierDatum { stage: StageId; rate: number | null }
 
@@ -43,13 +43,13 @@ function Stack({ tiers, hover }: { tiers: TierDatum[]; hover: number | null }) {
               {measured ? (
                 <meshStandardMaterial color={RAMP[i]} roughness={0.42} metalness={0.25} flatShading />
               ) : (
-                <meshBasicMaterial color="#4a5160" wireframe />
+                <meshBasicMaterial color="#3a4b70" wireframe />
               )}
             </mesh>
             {measured && (
               <mesh position={[0, H / 2 + 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[r * 0.82, r, 10]} />
-                <meshBasicMaterial color="#fff1e8" transparent opacity={0.18} />
+                <meshBasicMaterial color="#fff7dc" transparent opacity={0.18} />
               </mesh>
             )}
           </group>
@@ -72,7 +72,7 @@ export default function Funnel3D({ tiers, compact = false }: { tiers: TierDatum[
           <Canvas camera={{ position: [0, 1.4, 8.2], fov: 36 }} dpr={[1, 2]}>
             <ambientLight intensity={0.45} />
             <directionalLight position={[4, 6, 5]} intensity={1.6} />
-            <pointLight position={[-4, -2, 3]} intensity={18} color="#338ced" />
+            <pointLight position={[-4, -2, 3]} intensity={14} color="#5b8def" />
             <Stack tiers={ordered} hover={hover} />
           </Canvas>
         ) : (
@@ -81,7 +81,7 @@ export default function Funnel3D({ tiers, compact = false }: { tiers: TierDatum[
               <div key={t.stage} className="h-8 rounded-md" style={{
                 width: `${t.rate === null ? 60 : 25 + 70 * t.rate}%`,
                 background: t.rate === null ? 'transparent' : RAMP[i],
-                border: t.rate === null ? '1px dashed #4a5160' : 'none',
+                border: t.rate === null ? '1px dashed #3a4b70' : 'none',
               }} />
             ))}
           </div>
@@ -98,8 +98,7 @@ export default function Funnel3D({ tiers, compact = false }: { tiers: TierDatum[
               className="group flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left hover:border-line hover:bg-raised"
             >
               <span className="h-3 w-3 shrink-0 rounded-[3px]" aria-hidden
-                style={{ background: t.rate === null ? 'transparent' : RAMP[i], border: t.rate === null ? '1px dashed #6b7079' : 'none' }} />
-              <span className="font-mono text-xs text-faint">0{STAGE_META[t.stage].n}</span>
+                style={{ background: t.rate === null ? 'transparent' : RAMP[i], border: t.rate === null ? '1px dashed #7d8aa3' : 'none' }} />
               <span className="flex-1 text-sm text-paper">{STAGE_META[t.stage].label}</span>
               <span className="font-mono text-sm tabular text-paper">
                 {t.rate === null ? <span className="text-faint">not measured</span> : pct(t.rate)}

@@ -41,7 +41,7 @@ export default function Stages() {
   const { state } = useLab()
   const [open, setOpen] = useState<Set<StageId>>(new Set(['search']))
   const a = state?.audit_before
-  if (!a) return <><PageHeader eyebrow="UI-5" title="Stage detail" /><Empty title="No audit loaded" /></>
+  if (!a) return <><PageHeader title="Stage detail" /><Empty title="No audit loaded" /></>
   const rates = a.score?.stage_rates ?? {}
   const toggle = (s: StageId) => setOpen((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n })
   const body: Record<StageId, ReactNode> = {
@@ -53,8 +53,8 @@ export default function Stages() {
   }
   return (
     <div className="grid gap-4">
-      <PageHeader eyebrow="UI-5 · evidence" title="Stage detail">
-        Every number on the funnel, opened up: the queries, probes, fact checks, choices and browser steps behind it.
+      <PageHeader title="Stage detail">
+        The evidence behind every number.
       </PageHeader>
       {STAGES.map((s) => (
         <Section key={s} id={s} open={open.has(s)} onToggle={() => toggle(s)} rate={rates[s]}>{body[s]}</Section>

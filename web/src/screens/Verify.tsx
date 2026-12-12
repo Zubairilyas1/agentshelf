@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, Circle, FileJson, Loader2, Lock, Rocket } fro
 import { api, followJob, type Job } from '../api/client'
 import { useLab } from '../lib/store'
 import { STAGE_META, pValue, pct, signedPp, type StageId } from '../lib/format'
-import { Badge, Button, Card, Empty, Eyebrow, Meter, PageHeader, Table, ViewToggle } from '../components/ui'
+import { Badge, Button, Card, Empty, Meter, PageHeader, Table, ViewToggle } from '../components/ui'
 import { BeforeAfterChart, ScoreGauge } from '../components/charts'
 
 export default function Verify() {
@@ -34,7 +34,7 @@ export default function Verify() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="UI-10 · proof" title="Apply fixes & verify"
+      <PageHeader title="Verify"
         actions={<>
           <Button onClick={() => void start()} disabled={!canAct || !auditId || approved === 0 || running}
             title={approved === 0 ? 'Approve at least one fix first' : undefined}>
@@ -43,7 +43,7 @@ export default function Verify() {
           </Button>
           {auditId && <a href={api.exportUrl(auditId)} className="inline-flex items-center gap-2 rounded-xl border border-line bg-raised px-4 py-2 text-sm text-paper hover:border-faint"><FileJson size={15} aria-hidden /> Export JSON</a>}
         </>}>
-        Re-runs the same stages on the fixed site. Choose is scored only on the six held-out tasks that the diagnosis and the fixes never saw.
+        Same test on the fixed site. Choose is scored on tasks the fixes never saw.
       </PageHeader>
       {err && <p role="alert" className="rounded-xl border border-critical/40 bg-critical/10 px-4 py-2 text-sm">{err}</p>}
       {running && job?.progress && (
@@ -76,7 +76,6 @@ export default function Verify() {
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <Eyebrow>Per stage</Eyebrow>
                 <h2 className="font-display text-xl font-semibold text-paper">Before → after</h2>
               </div>
               <ViewToggle table={table} onChange={setTable} />
@@ -99,7 +98,6 @@ export default function Verify() {
           </Card>
 
           <Card>
-            <Eyebrow>Reasons checklist</Eyebrow>
             <h2 className="mb-3 font-display text-xl font-semibold text-paper">{resolved.size} of {before.length} reasons resolved</h2>
             <ul className="grid gap-2 sm:grid-cols-2">
               {before.map((r) => {

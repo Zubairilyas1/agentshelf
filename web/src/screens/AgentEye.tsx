@@ -44,8 +44,8 @@ export default function AgentEye() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="UI-6" title="Agent-eye view">
-        Left: what a person sees. Right: what an AI agent actually extracts. Facts the agent can read are highlighted; facts it can't are listed underneath.
+      <PageHeader title="Agent-eye view">
+        What a person sees, next to what an agent actually reads.
       </PageHeader>
 
       <div className="flex flex-wrap items-center gap-2">
