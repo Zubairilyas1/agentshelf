@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import threading
+from contextlib import contextmanager
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from typing import Iterator
+
 import pytest
 from playwright.async_api import async_playwright
 
-from lab.server import ensure_running
+from lab.server import _handler
 from src import act
 from src.pipeline import load_lab
 from src.schemas import Goal, LLMResponse, Site, Task
@@ -13,6 +19,19 @@ def _inputs() -> tuple[Site, Goal, Task]:
     return (Site(id="customer", role="customer", name="Lab", base_url="http://127.0.0.1:8801"),
             Goal(id="book", name="Reach review", start_path="/book.html", success_text="Review your booking"),
             Task(id="T01", template="clinic", persona="Test", need="saturday_visit", constraints=["Lahore"]))
+
+
+@contextmanager
+def _serve_fixture(folder: str) -> Iterator[str]:
+    root = Path(__file__).resolve().parents[1] / "lab" / "sites" / folder
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _handler(root, 0))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        thread.join(timeout=2)
 
 
 @pytest.mark.asyncio
@@ -65,7 +84,6 @@ def test_failure_classification() -> None:
 
 @pytest.mark.asyncio
 async def test_real_lab_booking_stops_at_review(monkeypatch: pytest.MonkeyPatch) -> None:
-    ensure_running()
     sites, template, tasks = load_lab("after")
     customer = next(site for site in sites if site.role == "customer")
     actions = [("type", "Test Patient"), ("type", "0300-0000000"),
@@ -83,7 +101,9 @@ async def test_real_lab_booking_stops_at_review(monkeypatch: pytest.MonkeyPatch)
 
     monkeypatch.setattr(act.gateway, "chat_json", chat)
     monkeypatch.setattr(act.gateway, "model_id", lambda _: "fake")
-    result = await act.run_act("fixture", customer, template.goal_presets[0], tasks, ["groq"], "after", trials=1)
+    with _serve_fixture("fixed-clinic") as base_url:
+        customer = customer.model_copy(update={"base_url": base_url})
+        result = await act.run_act("fixture", customer, template.goal_presets[0], tasks, ["groq"], "after", trials=1)
     assert result.completion.numerator == 1
     assert result.runs[0].safety_stopped
     assert [step.action for step in result.runs[0].steps] == ["type", "type", "type", "click"]
@@ -91,7 +111,6 @@ async def test_real_lab_booking_stops_at_review(monkeypatch: pytest.MonkeyPatch)
 
 @pytest.mark.asyncio
 async def test_weak_lab_overlay_blocks_booking(monkeypatch: pytest.MonkeyPatch) -> None:
-    ensure_running()
     sites, template, tasks = load_lab("before")
     customer = next(site for site in sites if site.role == "customer")
 
@@ -103,6 +122,8 @@ async def test_weak_lab_overlay_blocks_booking(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(act.gateway, "chat_json", chat)
     monkeypatch.setattr(act.gateway, "model_id", lambda _: "fake")
-    result = await act.run_act("fixture", customer, template.goal_presets[0], tasks, ["groq"], "before", trials=1)
+    with _serve_fixture("weak-clinic") as base_url:
+        customer = customer.model_copy(update={"base_url": base_url})
+        result = await act.run_act("fixture", customer, template.goal_presets[0], tasks, ["groq"], "before", trials=1)
     assert result.completion.numerator == 0
     assert result.runs[0].failure_class == "popup_overlay"
