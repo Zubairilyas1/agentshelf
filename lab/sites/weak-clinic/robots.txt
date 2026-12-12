@@ -1,0 +1,18 @@
+User-agent: GPTBot
+Disallow: /services.html
+Disallow: /book.html
+
+User-agent: ClaudeBot
+Disallow: /services.html
+Disallow: /book.html
+
+User-agent: PerplexityBot
+Disallow: /services.html
+Disallow: /book.html
+
+User-agent: OAI-SearchBot
+Disallow: /services.html
+Disallow: /book.html
+
+User-agent: *
+Allow: /

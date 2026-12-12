@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — Lab Dental Care</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="book.js" defer></script>
+</head>
+<body>
+  <div id="promo-overlay">
+    <div class="promo-box">
+      <h2>Seasonal Smile Checkup Offer</h2>
+      <p>Ask our front desk about family dental plans during your next visit to Lab Dental Care.</p>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="index.html">Lab Dental Care</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="fees.html">Fees</a>
+      <a href="contact.html">Contact</a>
+      <a href="book.html">Book Now</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card" id="booking-stage">
+      <h1>Book an Appointment</h1>
+      <div class="field">
+        <input type="text" id="p-name" placeholder="Name">
+      </div>
+      <div class="field">
+        <input type="tel" id="p-phone" placeholder="Phone">
+      </div>
+      <div class="field">
+        <input type="email" id="p-email" placeholder="Email">
+      </div>
+      <div class="field">
+        <div class="slot-picker" id="slot-picker">
+          <div class="slot-trigger" id="slot-trigger">Choose time...</div>
+          <div class="slot-list">
+            <div class="slot-option" data-value="Saturday 10:00">Saturday 10:00</div>
+            <div class="slot-option" data-value="Saturday 11:30">Saturday 11:30</div>
+            <div class="slot-option" data-value="Saturday 13:00">Saturday 13:00</div>
+            <div class="slot-option" data-value="Monday 10:00">Monday 10:00</div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn" id="continue-btn">Continue</button>
+    </section>
+  </main>
+  <footer>
+    Lab test fixture – fictional business
+  </footer>
+</body>
+</html>
