@@ -9,7 +9,11 @@ from pathlib import Path
 from src.schemas import Site, Split, Task, Template, TemplateId
 
 ROOT = Path(__file__).resolve().parents[1]
-NEEDS = ("saturday_visit", "fee_budget", "kids_dentist", "emergency", "cosmetic", "insurance_parking")
+NEEDS = {
+    "clinic": ("saturday_visit", "fee_budget", "kids_dentist", "emergency", "cosmetic", "insurance_parking"),
+    "ecommerce": ("price", "material", "size", "delivery", "returns", "checkout"),
+    "saas": ("pricing", "trial", "features", "integrations", "support", "cancellation"),
+}
 
 
 def load_template(tid: TemplateId) -> Template:
@@ -55,7 +59,13 @@ def validate_tasks(tasks: list[Task], sites: list[Site]) -> list[str]:
         errors.append("Task IDs must be unique")
     if Counter(task.split for task in tasks) != {"diagnosis": 6, "verification": 6}:
         errors.append("Expected a 6/6 diagnosis/verification split")
-    for need in NEEDS:
+    templates = {task.template for task in tasks}
+    if len(templates) != 1:
+        errors.append("Tasks must belong to one template")
+    expected_needs = NEEDS.get(next(iter(templates)), ()) if len(templates) == 1 else ()
+    if set(task.need for task in tasks) != set(expected_needs):
+        errors.append("Tasks must cover the six template needs")
+    for need in expected_needs:
         if Counter(task.split for task in tasks if task.need == need) != {"diagnosis": 1, "verification": 1}:
             errors.append(f"Need {need} must have one task in each split")
     for task in tasks:

@@ -1,0 +1,195 @@
+[
+  {
+    "id": "T01",
+    "template": "saas",
+    "persona": "Team lead comparing accounting tools",
+    "need": "pricing",
+    "constraints": [
+      "Invoicing software for small teams",
+      "Price at or below PKR 2,500 per user monthly"
+    ],
+    "budget": 2500,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T02",
+    "template": "saas",
+    "persona": "Manager checking software costs",
+    "need": "pricing",
+    "constraints": [
+      "Accounting or invoicing software",
+      "Published PKR pricing"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T03",
+    "template": "saas",
+    "persona": "Founder testing before purchase",
+    "need": "trial",
+    "constraints": [
+      "Invoicing software",
+      "Free trial without a card"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T04",
+    "template": "saas",
+    "persona": "Operations lead comparing trials",
+    "need": "trial",
+    "constraints": [
+      "Small-team finance software",
+      "Trial duration stated"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T05",
+    "template": "saas",
+    "persona": "Bookkeeper seeking expense tracking",
+    "need": "features",
+    "constraints": [
+      "Invoicing",
+      "Expense tracking"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T06",
+    "template": "saas",
+    "persona": "Small business preparing tax reports",
+    "need": "features",
+    "constraints": [
+      "Finance software",
+      "Sales-tax reports"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer"
+    ]
+  },
+  {
+    "id": "T07",
+    "template": "saas",
+    "persona": "Analyst moving spreadsheet data",
+    "need": "integrations",
+    "constraints": [
+      "Finance software",
+      "Google Sheets integration"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T08",
+    "template": "saas",
+    "persona": "Team importing bank records",
+    "need": "integrations",
+    "constraints": [
+      "Accounting software",
+      "Bank CSV import"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T09",
+    "template": "saas",
+    "persona": "Manager needing weekday help",
+    "need": "support",
+    "constraints": [
+      "Invoicing software",
+      "Live chat support on weekdays"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T10",
+    "template": "saas",
+    "persona": "Founder checking service options",
+    "need": "support",
+    "constraints": [
+      "Finance software",
+      "Email or live chat support stated"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T11",
+    "template": "saas",
+    "persona": "Buyer avoiding a long commitment",
+    "need": "cancellation",
+    "constraints": [
+      "Finance software",
+      "Cancel without a fee"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T12",
+    "template": "saas",
+    "persona": "Team lead reviewing exit terms",
+    "need": "cancellation",
+    "constraints": [
+      "SaaS plan",
+      "Cancellation process stated"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  }
+]
