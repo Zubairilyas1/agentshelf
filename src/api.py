@@ -67,6 +67,7 @@ class Job(BaseModel):
 
 class StartAudit(BaseModel):
     stages: Optional[list[Stage]] = None
+    template: str = "clinic"
 
 
 class FixPackResponse(BaseModel):
@@ -168,6 +169,12 @@ def health() -> Health:
                   cache_hits=st.get("cache_hits", 0))
 
 
+@app.get("/api/templates", response_model=list[str])
+def templates() -> list[str]:
+    """Templates with Lab sites registered (clinic first)."""
+    return pipeline.available_templates()
+
+
 @app.post("/api/settings", response_model=Health)
 def settings(s: Settings) -> Health:
     """Demo Mode: cache_only=true -> only cached LLM answers (instant, offline-safe)."""
@@ -176,9 +183,9 @@ def settings(s: Settings) -> Health:
 
 
 @app.get("/api/lab", response_model=LabInfo)
-def lab(phase: Literal["before", "after"] = "before") -> LabInfo:
+def lab(phase: Literal["before", "after"] = "before", template: str = "clinic") -> LabInfo:
     try:
-        sites, template, tasks = pipeline.load_lab(phase)
+        sites, template, tasks = pipeline.load_lab(phase, template)  # type: ignore[assignment]
     except Exception as e:  # noqa: BLE001
         raise HTTPException(503, str(e)) from e
     return LabInfo(sites=sites, template=template, diagnosis_tasks=[t for t in tasks if t.split == "diagnosis"],
@@ -186,17 +193,21 @@ def lab(phase: Literal["before", "after"] = "before") -> LabInfo:
 
 
 @app.get("/api/estimate", response_model=Estimate)
-def estimate(phase: Literal["before", "after"] = "before") -> Estimate:
-    _, template, tasks = pipeline.load_lab(phase)
+def estimate(phase: Literal["before", "after"] = "before", template: str = "clinic") -> Estimate:
+    try:
+        _, tpl, tasks = pipeline.load_lab(phase, template)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(404, str(e)) from e
+    template_obj = tpl
     slots = pipeline.default_slots()
-    calls, usd = pipeline.estimate_cost(tasks, slots, len(template.fact_schema), phase)
+    calls, usd = pipeline.estimate_cost(tasks, slots, len(template_obj.fact_schema), phase)
     return Estimate(llm_calls=calls, usd=usd, slots=slots)
 
 
 @app.post("/api/audits", response_model=Job)
 async def start_audit(body: StartAudit) -> Job:
     async def work(cb) -> str:
-        a = await pipeline.run_audit("before", body.stages, cb)
+        a = await pipeline.run_audit("before", body.stages, cb, template_id=body.template)
         return a.audit_id
     return _start_job("audit", work)
 

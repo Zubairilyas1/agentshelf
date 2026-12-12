@@ -69,11 +69,21 @@ def default_slots() -> list[ModelSlot]:
 
 
 # ---------------- setup ----------------
-def load_sites(phase: Phase) -> list[Site]:
-    """lab/sites.json entries: {id, role, name, folder, port, variant?}. Customer variant 'after' -> fixed site."""
+def available_templates() -> list[str]:
+    """Templates that have Lab sites registered in lab/sites.json (clinic first)."""
+    entries = json.loads(SITES_JSON.read_text(encoding="utf-8"))
+    found = sorted({e.get("template", "clinic") for e in entries}, key=lambda x: (x != "clinic", x))
+    return found
+
+
+def load_sites(phase: Phase, template: str = "clinic") -> list[Site]:
+    """lab/sites.json entries: {id, role, name, folder, port, template?, variant?}. Only entries of `template`
+    (default clinic). Customer variant 'after' -> fixed site."""
     entries = json.loads(SITES_JSON.read_text(encoding="utf-8"))
     sites: list[Site] = []
     for e in entries:
+        if e.get("template", "clinic") != template:
+            continue
         if e["id"] == "customer" and e.get("variant", "before") != phase:
             continue
         sites.append(Site(id=e["id"], role=e.get("role", "competitor"), name=e["name"],
@@ -82,13 +92,24 @@ def load_sites(phase: Phase) -> list[Site]:
     return sites
 
 
-def load_lab(phase: Phase) -> tuple[list[Site], Template, list[Task]]:
+def load_lab(phase: Phase, template_id: str = "clinic") -> tuple[list[Site], Template, list[Task]]:
+    """Template, its task set and its Lab sites, validated to agree (issue #43)."""
     tasks_mod = _mod("src.tasks")
     if tasks_mod is None:
         raise RuntimeError("src/tasks.py is not merged yet (Tawassul). Use Mock mode in the UI.")
-    template: Template = tasks_mod.load_template("clinic")
-    tasks: list[Task] = tasks_mod.load_tasks("clinic")
-    sites = load_sites(phase)
+    if template_id not in available_templates():
+        raise ValueError(f"No Lab sites registered for template '{template_id}' in lab/sites.json "
+                         f"(available: {', '.join(available_templates())})")
+    template: Template = tasks_mod.load_template(template_id)
+    tasks: list[Task] = tasks_mod.load_tasks(template_id)
+    sites = load_sites(phase, template_id)
+    customers = [s for s in sites if s.role == "customer"]
+    if len(customers) != 1 or len(sites) < 3:
+        raise ValueError(f"Template '{template_id}' needs exactly 1 customer ({phase}) and >= 2 competitors; "
+                         f"found {len(customers)} customer(s), {len(sites) - len(customers)} competitor(s)")
+    bad = [t.id for t in tasks if t.template != template.id]
+    if template.id != template_id or bad:
+        raise ValueError(f"Template/task mismatch for '{template_id}': tasks {bad}")
     goals = template.goal_presets
     for s in sites:
         if s.role == "customer" and not s.goals:
@@ -96,13 +117,21 @@ def load_lab(phase: Phase) -> tuple[list[Site], Template, list[Task]]:
     return sites, template, tasks
 
 
-def owner_fact_sheet(site_id: str = "customer") -> FactSheet:
-    """The demo 'owner' confirms the true facts from lab/facts/customer_true_facts.json."""
+def owner_facts_path(template_id: str = "clinic") -> Path:
+    """clinic -> lab/facts/customer_true_facts.json; other templates -> lab/facts/<template>_true_facts.json."""
+    if template_id == "clinic":
+        return ROOT / "lab" / "facts" / "customer_true_facts.json"
+    return ROOT / "lab" / "facts" / f"{template_id}_true_facts.json"
+
+
+def owner_fact_sheet(site_id: str = "customer", template_id: str = "clinic") -> FactSheet:
+    """The demo 'owner' confirms the true facts for the template's customer site."""
     fs_mod = _mod("src.factsheet")
     fs = FactSheet(site_id=site_id)
-    if fs_mod is None:
+    path = owner_facts_path(template_id)
+    if fs_mod is None or not path.exists():
         return fs
-    for f in fs_mod.load_owner_facts():
+    for f in fs_mod.load_owner_facts(path):
         fs = fs_mod.add_fact(fs, f["attribute"], str(f["value"]), f.get("unit"), "owner", f.get("source_note", ""))
     return fs
 
@@ -123,10 +152,11 @@ def estimate_cost(tasks: list[Task], slots: list[ModelSlot], n_facts: int = 10, 
 
 # ---------------- audit ----------------
 async def run_audit(phase: Phase, stages: Optional[list[Stage]] = None, progress_cb: ProgressCb = None,
-                    fact_sheet: Optional[FactSheet] = None, slots: Optional[list[ModelSlot]] = None) -> AuditResult:
+                    fact_sheet: Optional[FactSheet] = None, slots: Optional[list[ModelSlot]] = None,
+                    template_id: str = "clinic") -> AuditResult:
     stages = stages or list(ALL_STAGES)
     slots = slots or default_slots()
-    sites, template, tasks = load_lab(phase)
+    sites, template, tasks = load_lab(phase, template_id)
     customer = next(s for s in sites if s.role == "customer")
     audit_id = f"{phase}-{time.strftime('%Y%m%d-%H%M%S')}"
     calls, usd = estimate_cost(tasks, slots, len(template.fact_schema), phase, stages)
@@ -199,7 +229,7 @@ async def run_audit(phase: Phase, stages: Optional[list[Stage]] = None, progress
     if "search" in stages:
         audit.search = await stage("search", "src.search", lambda m: m.run_search(sites, tasks, extractions, k=3))
     if "read" in stages:
-        fs = fact_sheet or owner_fact_sheet(customer.id)
+        fs = fact_sheet or owner_fact_sheet(customer.id, template.id)
         audit.read = await stage("read", "src.read",
                                  lambda m: m.run_read(customer, extractions.get(customer.id, []), fs))
     if "choose" in stages and slots:
@@ -249,7 +279,7 @@ async def build_fix_pack(audit: AuditResult, fs: Optional[FactSheet] = None) -> 
     tasks_mod = _mod("src.tasks")
     if diag is None or fix is None or tasks_mod is None:
         raise RuntimeError("diagnosis/fixpack/tasks not merged yet")
-    fs = fs or owner_fact_sheet()
+    fs = fs or owner_fact_sheet(template_id=audit.template)
     reasons: list[Reason] = diag.diagnose(audit)
     template = tasks_mod.load_template(audit.template)
     customer = next(s for s in audit.sites if s.role == "customer")
@@ -274,7 +304,7 @@ async def verify(before: AuditResult, fix_pack: FixPack, progress_cb: ProgressCb
     if not fix_pack.fixes or not all(f.approved for f in fix_pack.fixes):
         raise ValueError("Every fix must be approved before Verify (FR-11.9)")
     stages: list[Stage] = [s for s in ALL_STAGES if _measured(before, s)]
-    after = await run_audit("after", stages, progress_cb, fact_sheet)
+    after = await run_audit("after", stages, progress_cb, fact_sheet, template_id=before.template)
     result = scoring.compare(before, after)
     diag = _mod("src.diagnosis")
     if diag is not None:
@@ -316,13 +346,16 @@ def _print_progress(p: Progress) -> None:
 async def _cli(argv: list[str]) -> None:
     """python -m src.pipeline before            -> run baseline audit
        python -m src.pipeline cycle             -> before + fix pack (auto-approved for CLI) + verify
-       Add --stages search,read,choose to limit stages."""
+       Add --stages=search,read,choose to limit stages; --template=ecommerce|saas (default clinic)."""
     stages: Optional[list[Stage]] = None
+    template_id = "clinic"
     for a in argv:
+        if a.startswith("--template="):
+            template_id = a.split("=", 1)[1]
         if a.startswith("--stages="):
             stages = [s for s in a.split("=", 1)[1].split(",") if s]  # type: ignore[misc]
     cmd = argv[0] if argv else "before"
-    before = await run_audit("before", stages, _print_progress)
+    before = await run_audit("before", stages, _print_progress, template_id=template_id)
     _summary(before)
     if cmd == "cycle":
         reasons, pack = await build_fix_pack(before)
