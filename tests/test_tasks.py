@@ -41,3 +41,22 @@ def test_whitening_tasks_fit_declared_competitor_price() -> None:
     for task in tasks.load_tasks("clinic"):
         if task.need == "cosmetic" and "comp-a" in task.satisfiable_by:
             assert task.budget is None or task.budget >= whitening_price, task.id
+
+
+def test_p2_task_sets_cover_six_needs_with_a_sealed_half() -> None:
+    for template_id in ("ecommerce", "saas"):
+        loaded = tasks.load_tasks(template_id)
+        assert len(loaded) == 12
+        assert {task.need for task in loaded} == set(tasks.NEEDS[template_id])
+        for need in tasks.NEEDS[template_id]:
+            pair = [task for task in loaded if task.need == need]
+            assert {task.split for task in pair} == {"diagnosis", "verification"}
+        assert all(task.template == template_id for task in loaded)
+        assert all(task.satisfiable_by for task in loaded)
+
+
+def test_task_validation_rejects_wrong_template_need() -> None:
+    clinic = tasks.load_tasks("clinic")
+    bad = clinic.copy()
+    bad[0] = bad[0].model_copy(update={"need": "unexpected"})
+    assert "Tasks must cover the six template needs" in tasks.validate_tasks(bad, mock_sites())
