@@ -14,8 +14,9 @@ import Firewall from './screens/Firewall'
 import Facts from './screens/Facts'
 import Fixes from './screens/Fixes'
 import Verify from './screens/Verify'
+import Landing from './screens/Landing'
 
-export type ScreenId = 'overview' | 'run' | 'stages' | 'eye' | 'whynot' | 'firewall' | 'facts' | 'fixes' | 'verify'
+export type ScreenId = 'home' | 'overview' | 'run' | 'stages' | 'eye' | 'whynot' | 'firewall' | 'facts' | 'fixes' | 'verify'
 
 const NAV: { id: ScreenId; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; group: string }[] = [
   { id: 'overview', label: 'Funnel', icon: Gauge, group: 'Results' },
@@ -30,13 +31,13 @@ const NAV: { id: ScreenId; label: string; icon: ComponentType<{ size?: number; '
 ]
 
 const SCREENS: Record<ScreenId, ComponentType<{ go: (s: ScreenId) => void }>> = {
-  overview: Overview, run: Run, stages: Stages, eye: AgentEye, whynot: WhyNot,
+  home: Landing, overview: Overview, run: Run, stages: Stages, eye: AgentEye, whynot: WhyNot,
   firewall: Firewall, facts: Facts, fixes: Fixes, verify: Verify,
 }
 
 function readHash(): ScreenId {
   const h = window.location.hash.replace('#/', '') as ScreenId
-  return h in SCREENS ? h : 'overview'
+  return h in SCREENS ? h : 'home'
 }
 
 function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
@@ -53,7 +54,7 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
 
 function Brand() {
   return (
-    <a href="#/overview" className="flex items-center gap-2.5">
+    <a href="#/" className="flex items-center gap-2.5" aria-label="AgentRank Lab home">
       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
         <rect width="32" height="32" rx="8" fill="#1a1e26" />
         <path d="M6 8h20l-4 5H10zM10 15h12l-3 4h-6zM13 21h6l-2 4h-2z" fill="#ff7a3d" />
@@ -84,6 +85,7 @@ export default function App() {
   }
 
   const Screen = SCREENS[screen]
+  if (screen === 'home') return <Landing go={go} />
   const h = lab.health
   const providers = h ? Object.entries(h.provider_status) : []
   const models = lab.state?.audit_before?.models ?? h?.slots ?? []
