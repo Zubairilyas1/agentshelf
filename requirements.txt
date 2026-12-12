@@ -1,0 +1,20 @@
+# Python 3.12.x. Exact pins: change only via a chore(deps) PR by Zubair (see RULES.md).
+pydantic==2.14.4
+httpx==0.29.0
+python-dotenv==1.2.4
+scipy==1.18.0
+statsmodels==0.15.0
+numpy==2.3.5
+pandas==2.3.3
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+plotly==7.2.0
+rank_bm25==0.2.2
+beautifulsoup4==4.13.5
+lxml==6.2.1
+trafilatura==2.4.0
+extruct==0.18.0
+playwright==1.61.0
+pytest==9.1.1
+pytest-asyncio==1.4.0
+respx==0.23.1

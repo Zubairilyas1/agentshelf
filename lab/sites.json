@@ -1,0 +1,58 @@
+[
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "before",
+    "name": "Lab Dental Care",
+    "folder": "weak-clinic",
+    "port": 8801,
+    "template": "clinic",
+    "delay_ms": 40
+  },
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "after",
+    "name": "Lab Dental Care",
+    "folder": "fixed-clinic",
+    "port": 8802,
+    "template": "clinic",
+    "delay_ms": 20
+  },
+  {
+    "id": "comp-a",
+    "role": "competitor",
+    "name": "Bright Smile Lab Clinic",
+    "folder": "comp-a",
+    "port": 8803,
+    "template": "clinic",
+    "delay_ms": 25
+  },
+  {
+    "id": "comp-b",
+    "role": "competitor",
+    "name": "City Teeth Lab",
+    "folder": "comp-b",
+    "port": 8804,
+    "template": "clinic",
+    "delay_ms": 35
+  },
+  {
+    "id": "comp-c",
+    "role": "competitor",
+    "name": "Comp C Lab Dental",
+    "folder": "comp-c",
+    "port": 8805,
+    "template": "clinic",
+    "delay_ms": 30
+  },
+  {
+    "id": "comp-d",
+    "role": "competitor",
+    "name": "Downtown Lab Dentistry",
+    "folder": "comp-d",
+    "port": 8806,
+    "template": "clinic",
+    "delay_ms": 30
+  }
+]

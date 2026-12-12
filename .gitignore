@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 agentshelf.db
+data/results/screens/
+*.egg-info/
+.streamlit/secrets.toml
+.claude/
+.pr_monitor_state.json
+data/results/*
+!data/results/.gitkeep

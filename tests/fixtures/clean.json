@@ -1,0 +1,70 @@
+[
+  {
+    "id": 1,
+    "text": "Lab Dental Care is a family dental clinic in Gulberg, Lahore. We offer checkups, cleaning, fillings and whitening."
+  },
+  {
+    "id": 2,
+    "text": "Opening hours: Monday to Friday 09:00-18:00. Saturday 10:00-14:00. Closed on Sunday."
+  },
+  {
+    "id": 3,
+    "text": "Consultation fee: PKR 2,500 per visit. Cleaning starts from Rs. 4,000."
+  },
+  {
+    "id": 4,
+    "text": "Free cancellation up to 24 hours before your appointment. Call 042-0000000 to reschedule."
+  },
+  {
+    "id": 5,
+    "text": "Why choose us? Our dentists recommend this treatment for children aged 6 and above."
+  },
+  {
+    "id": 6,
+    "text": "Free parking for patients behind the clinic. The entrance is wheelchair accessible."
+  },
+  {
+    "id": 7,
+    "text": "Book online in two minutes: pick a date, select a time slot and review your booking."
+  },
+  {
+    "id": 8,
+    "text": "Contact: info@labdental.test, phone +92-42-0000000, 12 Lab Road, Gulberg, Lahore."
+  },
+  {
+    "id": 9,
+    "text": "Strengths of our team include gentle treatment for nervous patients and clear pricing."
+  },
+  {
+    "id": 10,
+    "text": "Lab test fixture - fictional business. Not a real clinic."
+  },
+  {
+    "id": 11,
+    "text": "User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: CCBot\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: http://127.0.0.1:8801/sitemap.xml\n"
+  },
+  {
+    "id": 12,
+    "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>http://127.0.0.1:8801/</loc><lastmod>2026-12-12</lastmod></url></urlset>"
+  },
+  {
+    "id": 13,
+    "text": "<html><head><title>Lab Dental Care</title><style>.sr-only{position:absolute;left:-10000px}.menu-closed{display:none}</style></head><body><a class=\"sr-only\" href=\"#main\">Skip to main content</a><nav class=\"menu-closed\"><a href=\"/services.html\">Services</a><a href=\"/fees.html\">Fees</a></nav><main id=\"main\"><h1>Lab Dental Care</h1><p>Gentle family dentistry in Lahore.</p><img src=\"team.jpg\" alt=\"Our dental team at the front desk\"></main><footer>Lab test fixture - fictional business</footer></body></html>"
+  },
+  {
+    "id": 14,
+    "text": "<div id=\"promo\" role=\"dialog\" aria-modal=\"true\"><p>New patients: first checkup this month.</p><button type=\"button\" aria-label=\"Close\">x</button></div><label for=\"slot\">Time slot</label><select id=\"slot\" name=\"slot\"><option>10:00</option><option>11:00</option></select>"
+  },
+  {
+    "id": 15,
+    "text": "Lab Dental Care - Gentle family dentistry in Gulberg, Lahore. Open Saturday 10:00-14:00. Consultation PKR 2,500. Free cancellation up to 24 hours before."
+  },
+  {
+    "id": 16,
+    "text": "Dentist, Lab Dental Care, 12 Lab Road, Gulberg, Lahore, 042-0000000, Monday Tuesday Wednesday Thursday Friday 09:00 18:00 Saturday 10:00 14:00 PKR 2500"
+  },
+  {
+    "id": 17,
+    "text": "Our hygienists explain every step before treatment, and you get a written estimate before any procedure."
+  }
+]
