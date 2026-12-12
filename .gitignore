@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 agentshelf.db
+data/results/screens/
+*.egg-info/
+.streamlit/secrets.toml
