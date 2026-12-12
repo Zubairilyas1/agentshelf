@@ -1,7 +1,8 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  Activity, Eye, FileCheck2, FlaskConical, Gauge, Layers, Menu, ScanSearch, ShieldAlert, Sparkles, Wrench, X,
+  Activity, Eye, FileCheck2, FlaskConical, Gauge, Layers, Menu, PanelLeftClose, PanelLeftOpen, ScanSearch, ShieldAlert,
+  Sparkles, Wrench, X,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useLab } from './lib/store'
@@ -68,6 +69,21 @@ export default function App() {
   const lab = useLab()
   const [screen, setScreen] = useState<ScreenId>(readHash)
   const [navOpen, setNavOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('nav-collapsed') === '1')
+
+  useEffect(() => { localStorage.setItem('nav-collapsed', collapsed ? '1' : '0') }, [collapsed])
+
+  useEffect(() => {
+    // "[" toggles the sidebar (ignored while typing)
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
+      setCollapsed((c) => !c)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const on = () => setScreen(readHash())
@@ -104,6 +120,12 @@ export default function App() {
           <button type="button" className="text-muted lg:hidden" aria-label="Open navigation" onClick={() => setNavOpen(true)}>
             <Menu size={20} aria-hidden />
           </button>
+          <button type="button" onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} aria-expanded={!collapsed} aria-controls="side-nav"
+            title={`${collapsed ? 'Show' : 'Hide'} sidebar ( [ )`}
+            className="hidden h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-muted hover:text-paper lg:grid">
+            {collapsed ? <PanelLeftOpen size={17} aria-hidden /> : <PanelLeftClose size={17} aria-hidden />}
+          </button>
           <Brand />
           <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-2" aria-label="Provider status">
@@ -137,30 +159,34 @@ export default function App() {
           )}
         </AnimatePresence>
         <nav
+          id="side-nav"
           aria-label="Screens"
           className={clsx(
-            'fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-line bg-ink p-5 transition-transform lg:sticky lg:top-[61px] lg:z-0 lg:h-[calc(100vh-61px)] lg:translate-x-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-8',
+            'fixed inset-y-0 left-0 z-50 w-64 shrink-0 overflow-y-auto border-r border-line bg-ink p-5 transition-[transform,width] duration-300 lg:sticky lg:top-[61px] lg:z-0 lg:h-[calc(100vh-61px)] lg:translate-x-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-8',
             navOpen ? 'translate-x-0' : '-translate-x-full',
+            collapsed ? 'lg:w-12' : 'lg:w-60',
           )}
         >
           <button type="button" className="mb-4 text-muted lg:hidden" aria-label="Close navigation" onClick={() => setNavOpen(false)}>
             <X size={20} aria-hidden />
           </button>
           {groups.map((g) => (
-            <div key={g} className="mb-5">
-              <p className="mb-1.5 px-3 text-xs text-faint">{g}</p>
+            <div key={g} className={clsx('mb-5', collapsed && 'lg:mb-3 lg:border-b lg:border-line lg:pb-3 lg:last:border-0')}>
+              <p className={clsx('mb-1.5 px-3 text-xs text-faint', collapsed && 'lg:hidden')}>{g}</p>
               <ul className="space-y-0.5">
                 {NAV.filter((n) => n.group === g).map((n) => {
                   const active = n.id === screen
                   return (
                     <li key={n.id}>
                       <a href={`#/${n.id}`} onClick={() => setNavOpen(false)} aria-current={active ? 'page' : undefined}
+                        title={collapsed ? n.label : undefined}
                         className={clsx('relative flex items-center gap-2.5 rounded-full px-3.5 py-2 text-sm transition-colors',
+                          collapsed && 'lg:h-10 lg:w-10 lg:justify-center lg:px-0',
                           active ? 'text-paper' : 'text-muted hover:text-paper')}>
                         {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-panel" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-                        <n.icon size={16} aria-hidden />
-                        <span className="relative">{n.label}</span>
-                        {active && <span className="relative ml-auto h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
+                        <span className="relative"><n.icon size={16} aria-hidden /></span>
+                        <span className={clsx('relative', collapsed && 'lg:sr-only')}>{n.label}</span>
+                        {active && <span className={clsx('relative ml-auto h-1.5 w-1.5 rounded-full bg-signal', collapsed && 'lg:hidden')} aria-hidden />}
                       </a>
                     </li>
                   )
