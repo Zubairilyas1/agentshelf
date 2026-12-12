@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 
 from src import tasks
 from src.mock import mock_sites
+from src.pipeline import load_lab
 from src.schemas import Task
 
 
@@ -60,3 +61,13 @@ def test_task_validation_rejects_wrong_template_need() -> None:
     bad = clinic.copy()
     bad[0] = bad[0].model_copy(update={"need": "unexpected"})
     assert "Tasks must cover the six template needs" in tasks.validate_tasks(bad, mock_sites())
+
+
+def test_p2_tasks_load_with_registered_lab_sites() -> None:
+    for template_id in ("ecommerce", "saas"):
+        for phase in ("before", "after"):
+            sites, template, loaded = load_lab(phase, template_id)
+            assert template.id == template_id
+            assert len([site for site in sites if site.role == "customer"]) == 1
+            assert len(sites) == 3
+            assert tasks.validate_tasks(loaded, sites) == []
