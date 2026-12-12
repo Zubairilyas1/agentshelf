@@ -7,3 +7,4 @@ agentshelf.db
 data/results/screens/
 *.egg-info/
 .streamlit/secrets.toml
+.claude/
