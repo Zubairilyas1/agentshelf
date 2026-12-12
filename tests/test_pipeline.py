@@ -46,7 +46,7 @@ def lab(tmp_path, monkeypatch):
     fake_mod("src.read", run_read=run_read)
     fake_mod("src.firewall", run_firewall=lambda ex, fetch: mock.mock_audit().firewall)
     fake_mod("lab.server", ensure_running=lambda: None)
-    fake_mod("src.factsheet", load_owner_facts=lambda: [], add_fact=None)
+    fake_mod("src.factsheet", load_owner_facts=lambda *a: [], add_fact=None)
     # simulate "not merged yet" for fetch + act regardless of what dev contains
     monkeypatch.setitem(sys.modules, "src.fetch", None)
     monkeypatch.setitem(sys.modules, "src.act", None)
@@ -92,3 +92,47 @@ async def test_export_json(lab):
     a = await pipeline.run_audit("before", stages=["search", "read"])
     doc = json.loads(pipeline.export_json(a.audit_id))
     assert doc["audit"]["audit_id"] == a.audit_id and "methodology" in doc
+
+
+def _multi_sites(tmp_path, monkeypatch):
+    entries = []
+    for tpl, base in (("clinic", 8801), ("ecommerce", 8811)):
+        entries += [
+            {"id": "customer", "role": "customer", "name": f"{tpl} shop", "folder": f"{tpl}-weak", "port": base,
+             "template": tpl},
+            {"id": "customer", "role": "customer", "name": f"{tpl} shop", "folder": f"{tpl}-fixed", "port": base + 1,
+             "template": tpl, "variant": "after"},
+            *[{"id": f"comp-{c}", "role": "competitor", "name": f"{tpl} {c}", "folder": f"{tpl}-{c}",
+               "port": base + 2 + i, "template": tpl} for i, c in enumerate("ab")]]
+    sj = tmp_path / "sites.json"
+    sj.write_text(json.dumps(entries))
+    monkeypatch.setattr(pipeline, "SITES_JSON", sj)
+
+
+def test_template_selection_filters_sites_and_validates(tmp_path, monkeypatch):  # issue #43
+    _multi_sites(tmp_path, monkeypatch)
+    assert pipeline.available_templates() == ["clinic", "ecommerce"]
+
+    def tpl(t):
+        x = mock.mock_template()
+        x.id = t
+        return x
+
+    def tasks(t):
+        out = mock.mock_tasks()
+        for k in out:
+            k.template = t
+        return out
+    m = types.ModuleType("src.tasks")
+    m.load_template, m.load_tasks = tpl, tasks
+    monkeypatch.setitem(sys.modules, "src.tasks", m)
+    sites, template, ts = pipeline.load_lab("after", "ecommerce")
+    assert template.id == "ecommerce" and {s.template for s in sites} == {"ecommerce"}
+    assert next(s for s in sites if s.role == "customer").base_url.endswith("8812")
+    assert len(pipeline.load_lab("before", "clinic")[0]) == 3
+    with pytest.raises(ValueError):
+        pipeline.load_lab("before", "saas")          # no sites registered
+    m.load_tasks = lambda t: mock.mock_tasks()        # tasks say clinic -> mismatch
+    with pytest.raises(ValueError):
+        pipeline.load_lab("before", "ecommerce")
+    assert pipeline.owner_facts_path("ecommerce").name == "ecommerce_true_facts.json"

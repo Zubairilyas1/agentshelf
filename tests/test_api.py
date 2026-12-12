@@ -24,7 +24,7 @@ def test_audit_job_fix_approve_verify_flow(tmp_path, monkeypatch):
     before = mock.mock_audit("before")
     before.audit_id = "before-test"
 
-    async def fake_run_audit(phase, stages=None, cb=None, fact_sheet=None, slots=None):
+    async def fake_run_audit(phase, stages=None, cb=None, fact_sheet=None, slots=None, template_id="clinic"):
         if cb:
             cb(mock.Progress(stage="choose", done=1, total=1)) if hasattr(mock, "Progress") else None
         pipeline.save(before.audit_id, "audit", before)
