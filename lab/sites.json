@@ -54,5 +54,81 @@
     "port": 8806,
     "template": "clinic",
     "delay_ms": 30
+  },
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "before",
+    "name": "Lab Loom House",
+    "folder": "weak-shop",
+    "port": 8811,
+    "template": "ecommerce",
+    "delay_ms": 40
+  },
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "after",
+    "name": "Lab Loom House",
+    "folder": "fixed-shop",
+    "port": 8812,
+    "template": "ecommerce",
+    "delay_ms": 20
+  },
+  {
+    "id": "comp-a",
+    "role": "competitor",
+    "name": "Ravi Lab Rugs",
+    "folder": "shop-a",
+    "port": 8813,
+    "template": "ecommerce",
+    "delay_ms": 25
+  },
+  {
+    "id": "comp-b",
+    "role": "competitor",
+    "name": "Mall Road Lab Home",
+    "folder": "shop-b",
+    "port": 8814,
+    "template": "ecommerce",
+    "delay_ms": 35
+  },
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "before",
+    "name": "Lab Ledger",
+    "folder": "weak-saas",
+    "port": 8821,
+    "template": "saas",
+    "delay_ms": 40
+  },
+  {
+    "id": "customer",
+    "role": "customer",
+    "variant": "after",
+    "name": "Lab Ledger",
+    "folder": "fixed-saas",
+    "port": 8822,
+    "template": "saas",
+    "delay_ms": 20
+  },
+  {
+    "id": "comp-a",
+    "role": "competitor",
+    "name": "Lab Books Cloud",
+    "folder": "saas-a",
+    "port": 8823,
+    "template": "saas",
+    "delay_ms": 25
+  },
+  {
+    "id": "comp-b",
+    "role": "competitor",
+    "name": "Lab Invoice Desk",
+    "folder": "saas-b",
+    "port": 8824,
+    "template": "saas",
+    "delay_ms": 35
   }
 ]
