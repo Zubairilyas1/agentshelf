@@ -47,6 +47,9 @@ def lab(tmp_path, monkeypatch):
     fake_mod("src.firewall", run_firewall=lambda ex, fetch: mock.mock_audit().firewall)
     fake_mod("lab.server", ensure_running=lambda: None)
     fake_mod("src.factsheet", load_owner_facts=lambda: [], add_fact=None)
+    # simulate "not merged yet" for fetch + act regardless of what dev contains
+    monkeypatch.setitem(sys.modules, "src.fetch", None)
+    monkeypatch.setitem(sys.modules, "src.act", None)
 
     async def chat_json(slot, system, user, **kw):
         import re
