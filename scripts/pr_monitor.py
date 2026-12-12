@@ -30,12 +30,12 @@ POLL_S = 60
 SHARED_OK = ["data/results/**"]  # never expected in PRs, but harmless
 OWNERS: dict[str, list[str]] = {
     "zubairilyas1": ["src/schemas.py", "src/mock.py", "src/gateway.py", "src/choose.py", "src/stats.py",
-                     "src/scoring.py", "src/pipeline.py", "src/__init__.py", "requirements.txt", "pyproject.toml",
+                     "src/scoring.py", "src/pipeline.py", "src/api.py", "src/__init__.py", "requirements.txt", "pyproject.toml",
                      "conftest.py", ".env.example", ".gitignore", ".gitattributes", ".python-version",
                      "RULES.md", "WORK_DIVISION.md", "PRD.md", "scripts/**", ".githooks/**", ".github/**",
                      "tests/__init__.py", "tests/test_schemas.py", "tests/test_mock.py", "tests/test_stats.py",
                      "tests/test_choose.py", "tests/test_scoring.py", "tests/test_pipeline.py",
-                     "tests/test_gateway.py", "data/results/.gitkeep", "demo_cache.db"],
+                     "tests/test_gateway.py", "tests/test_api.py", "data/results/.gitkeep", "demo_cache.db"],
     "malik-nisarahmad": ["src/read.py", "src/factsheet.py", "src/diagnosis.py", "src/fixpack.py",
                          "src/verifier.py", "src/firewall.py", "tests/fixtures/attacks.json",
                          "tests/fixtures/clean.json", "tests/test_read.py", "tests/test_fabrication.py",
@@ -45,8 +45,7 @@ OWNERS: dict[str, list[str]] = {
                      "src/search.py", "src/fetch.py", "src/extract.py", "src/act.py", "tests/test_search.py",
                      "tests/test_fetch.py", "tests/test_act.py", "tests/test_tasks.py", "tests/test_extract.py",
                      "tests/fixtures/lab/**"],
-    "abdullahmohzar": ["lab/sites/**", "lab/sites.json", "lab/facts/**", "app.py", ".kiro/**", "demo/**",
-                       "README.md", "tests/test_app_smoke.py", ".streamlit/config.toml"],
+    "abdullahmohzar": ["lab/sites/**", "lab/sites.json", "lab/facts/**", "web/**", ".kiro/**", "demo/**", "README.md"],
 }
 ME = "zubairilyas1"
 
