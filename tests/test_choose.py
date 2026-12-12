@@ -73,3 +73,16 @@ async def test_invalid_after_retries_excluded(monkeypatch):
     res = await choose.run_choose("a3", sites, _ext(sites), mock_tasks(), "diagnosis", "before", ["groq"])
     assert all(not r.valid and r.attempts == 3 for r in res.runs)
     assert res.per_model[0].n_invalid == 30 and res.pooled.denominator == 0
+
+
+def test_card_includes_jsonld_without_urls():
+    html = ('<html><script type="application/ld+json">{"@context":"https://schema.org","@type":"Dentist",'
+            '"name":"Lab Dental Care","url":"http://127.0.0.1:8802/","priceRange":"PKR 2500",'
+            '"openingHours":["Sa 10:00-14:00"]}</script></html>')
+    from src.mock import mock_sites
+    site = mock_sites()[0]
+    card = choose.build_option_card(site, [
+        Extraction(site_id="customer", url="http://127.0.0.1:8802/", mode="raw", text="Lab Dental Care", html=html),
+        Extraction(site_id="customer", url="http://127.0.0.1:8802/", mode="rendered", text="Lab Dental Care home")])
+    assert "Structured data: Dentist" in card and "Sa 10:00-14:00" in card and "PKR 2500" in card
+    assert "127.0.0.1" not in card and "customer" not in card.lower()

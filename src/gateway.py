@@ -237,3 +237,25 @@ async def chat_json(slot: ModelSlot, system: str, user: str, *, temperature: flo
     _stats.errors += 1
     _stats.provider_status[slot] = f"failed: {last_err}"
     raise GatewayError(f"{slot} failed after retries: {last_err}")
+
+
+# ---------------- CLI: python -m src.gateway ----------------
+async def _check() -> None:
+    """Ping every configured provider once (uncached prompt) and print status + latency."""
+    slots = available_slots()
+    if not slots:
+        print("No providers configured. Copy .env.example to .env and add keys.")
+        return
+    for slot in slots:
+        n_keys = len(_keys(slot)) if slot != "ollama" else 1
+        try:
+            r = await chat_json(slot, "Reply with JSON only.", f'Return {{"ok": true, "nonce": {time.time()}}}',
+                                temperature=0.0, max_tokens=30)
+            ok = "OK " if r.parsed is not None else "BAD-JSON"
+            print(f"{slot:7} {ok}  model={r.model_id}  keys={n_keys}  latency={r.latency_ms}ms")
+        except GatewayError as e:
+            print(f"{slot:7} FAIL model={model_id(slot)}  keys={n_keys}  {e}")
+
+
+if __name__ == "__main__":
+    asyncio.run(_check())
