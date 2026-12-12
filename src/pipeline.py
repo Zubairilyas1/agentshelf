@@ -150,6 +150,8 @@ async def run_audit(phase: Phase, stages: Optional[list[Stage]] = None, progress
     if server is not None:
         try:
             server.ensure_running()
+        except OSError as e:  # port already bound: Lab server running in another process (python -m lab.server)
+            logger.info("Lab server already running elsewhere: %s", e)
         except Exception as e:  # noqa: BLE001
             note_fail("lab server", e)
     extractions: dict[str, list[Extraction]] = {}
