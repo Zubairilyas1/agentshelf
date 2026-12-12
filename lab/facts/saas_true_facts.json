@@ -1,0 +1,50 @@
+[
+  {
+    "attribute": "product_name",
+    "value": "Lab Ledger",
+    "unit": null,
+    "source_note": "Owner spec sheet: product name"
+  },
+  {
+    "attribute": "pricing",
+    "value": "PKR 2,000 per user per month; Team plan PKR 15,000 per month for up to 10 users",
+    "unit": null,
+    "source_note": "Owner spec sheet: price list"
+  },
+  {
+    "attribute": "trial",
+    "value": "14-day free trial, no card required",
+    "unit": null,
+    "source_note": "Owner spec sheet: trial terms"
+  },
+  {
+    "attribute": "features",
+    "value": "Invoicing, expense tracking, sales-tax reports, PKR and USD currencies",
+    "unit": null,
+    "source_note": "Owner spec sheet: feature list"
+  },
+  {
+    "attribute": "integrations",
+    "value": "Google Sheets, Slack, Zapier, bank CSV import",
+    "unit": null,
+    "source_note": "Owner spec sheet: integrations"
+  },
+  {
+    "attribute": "security",
+    "value": "Data encrypted in transit and at rest; daily backups",
+    "unit": null,
+    "source_note": "Owner spec sheet: security page"
+  },
+  {
+    "attribute": "support",
+    "value": "Email support within 1 business day; live chat Monday to Friday 09:00-18:00",
+    "unit": null,
+    "source_note": "Owner spec sheet: support terms"
+  },
+  {
+    "attribute": "cancellation",
+    "value": "Cancel anytime from Settings > Billing; no cancellation fee",
+    "unit": null,
+    "source_note": "Owner spec sheet: billing terms"
+  }
+]

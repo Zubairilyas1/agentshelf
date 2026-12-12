@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://127.0.0.1:8822/index.html</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8822/features.html</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8822/pricing.html</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8822/security.html</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8822/trial.html</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+</urlset>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Handwoven Cotton Rug — Lab Loom House</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Lab Handwoven Cotton Rug",
+  "material": "100% cotton, hand-dyed",
+  "size": "120 x 180 cm",
+  "url": "http://127.0.0.1:8812/product.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "8900",
+    "priceCurrency": "PKR",
+    "availability": "https://schema.org/InStock",
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "merchantReturnDays": 14
+    }
+  }
+}
+  </script>
+  <script src="checkout.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Lab Loom House</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="product.html">Shop</a>
+      <a href="shipping.html">Delivery</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <div id="promo-banner" class="notice-banner" role="region" aria-label="Store notice">
+      <div><strong>Store notice:</strong> Free returns within 14 days if unused.</div>
+      <button type="button" id="close-promo" class="btn-close" aria-label="Close">Close</button>
+    </div>
+    <section class="card" id="order-stage">
+      <h1>Lab Handwoven Cotton Rug</h1>
+      <ul>
+        <li>Price: PKR 8,900</li>
+        <li>Availability: In stock</li>
+        <li>Materials: 100% cotton, hand-dyed</li>
+        <li>Dimensions: 120 x 180 cm</li>
+        <li>Delivery: Lahore in 2 working days (PKR 250); rest of Pakistan in 3-5 working days (PKR 450)</li>
+        <li>Returns: Free returns within 14 days if unused</li>
+      </ul>
+      <form>
+        <div class="field">
+          <label for="c-name">Full name</label>
+          <input type="text" id="c-name" name="customer_name" placeholder="Test Customer">
+        </div>
+        <div class="field">
+          <label for="size-select">Quantity</label>
+          <select id="size-select" name="quantity">
+            <option value="Quantity 1">1</option>
+            <option value="Quantity 2">2</option>
+            <option value="Quantity 3">3</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" id="continue-btn">Continue to checkout</button>
+      </form>
+    </section>
+  </main>
+  <footer>
+    Lab test fixture – fictional business
+  </footer>
+</body>
+</html>
