@@ -83,3 +83,9 @@ async def test_full_cycle_partial_when_modules_missing(lab):
 def test_estimate_cost():
     calls, usd = pipeline.estimate_cost(mock.mock_tasks(), ["gemini", "groq", "github"])
     assert usd == 0.0 and calls == 12 + 20 + 12 * 5 * 3 + 12 * 2 * 3
+
+
+async def test_export_json(lab):
+    a = await pipeline.run_audit("before", stages=["search", "read"])
+    doc = json.loads(pipeline.export_json(a.audit_id))
+    assert doc["audit"]["audit_id"] == a.audit_id and "methodology" in doc
