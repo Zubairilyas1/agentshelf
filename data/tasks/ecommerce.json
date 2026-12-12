@@ -1,0 +1,196 @@
+[
+  {
+    "id": "T01",
+    "template": "ecommerce",
+    "persona": "Shopper comparing affordable cotton rugs",
+    "need": "price",
+    "constraints": [
+      "Cotton rug sold in Pakistan",
+      "Price at or below PKR 9,000"
+    ],
+    "budget": 9000,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T02",
+    "template": "ecommerce",
+    "persona": "Buyer checking a rug budget",
+    "need": "price",
+    "constraints": [
+      "Cotton rug",
+      "Listed price below PKR 10,000"
+    ],
+    "budget": 10000,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T03",
+    "template": "ecommerce",
+    "persona": "Home decorator seeking cotton",
+    "need": "material",
+    "constraints": [
+      "Rug made of cotton",
+      "Material clearly stated"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T04",
+    "template": "ecommerce",
+    "persona": "Buyer avoiding synthetic fabric",
+    "need": "material",
+    "constraints": [
+      "Cotton rug",
+      "Material information available"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T05",
+    "template": "ecommerce",
+    "persona": "Tenant measuring a living room",
+    "need": "size",
+    "constraints": [
+      "Rug measuring 120 x 180 cm",
+      "Dimensions stated"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer"
+    ]
+  },
+  {
+    "id": "T06",
+    "template": "ecommerce",
+    "persona": "Shopper checking fit before ordering",
+    "need": "size",
+    "constraints": [
+      "Cotton rug",
+      "Size 120 x 180 cm"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer"
+    ]
+  },
+  {
+    "id": "T07",
+    "template": "ecommerce",
+    "persona": "Lahore buyer planning delivery",
+    "need": "delivery",
+    "constraints": [
+      "Rug delivered in Lahore",
+      "Delivery within two working days"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T08",
+    "template": "ecommerce",
+    "persona": "Buyer comparing shipping options",
+    "need": "delivery",
+    "constraints": [
+      "Lahore delivery available",
+      "Delivery timing stated"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T09",
+    "template": "ecommerce",
+    "persona": "Cautious shopper comparing returns",
+    "need": "returns",
+    "constraints": [
+      "Cotton rug",
+      "Returns allowed for unused item"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T10",
+    "template": "ecommerce",
+    "persona": "Buyer checking return window",
+    "need": "returns",
+    "constraints": [
+      "Cotton rug",
+      "Return policy stated before checkout"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a"
+    ]
+  },
+  {
+    "id": "T11",
+    "template": "ecommerce",
+    "persona": "Shopper ready to review an order",
+    "need": "checkout",
+    "constraints": [
+      "Cotton rug",
+      "Reach order review without placing order"
+    ],
+    "budget": null,
+    "split": "diagnosis",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  },
+  {
+    "id": "T12",
+    "template": "ecommerce",
+    "persona": "Buyer testing checkout steps",
+    "need": "checkout",
+    "constraints": [
+      "Rug available to order",
+      "Review order before payment"
+    ],
+    "budget": null,
+    "split": "verification",
+    "satisfiable_by": [
+      "customer",
+      "comp-a",
+      "comp-b"
+    ]
+  }
+]
