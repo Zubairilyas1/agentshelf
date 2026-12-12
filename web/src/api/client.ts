@@ -29,7 +29,13 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 }
 const post = <T>(path: string, body: unknown = {}) => req<T>(path, { method: 'POST', body: JSON.stringify(body) })
 
-export const api = {
+// Vercel build (VITE_STATIC=1): read-only snapshot of REAL results exported from data/results/.
+// The engine (Playwright, local models, Lab sites) cannot run on Vercel; live audits run locally.
+export const STATIC = import.meta.env.VITE_STATIC === '1'
+const snap = <T>(file: string) => req<T>(`/snapshot/${file}`)
+const readOnly = () => Promise.reject(new Error('Live demo is read-only (snapshot of a real run). Run locally for live audits.'))
+
+const liveApi = {
   health: () => req<Health>('/api/health'),
   setDemoMode: (cache_only: boolean) => post<Health>('/api/settings', { cache_only }),
   lab: () => req<LabInfo>('/api/lab'),
@@ -54,6 +60,21 @@ export const api = {
   guardScan: (text: string) => post<GuardReport>('/api/guard/scan', { text, context: 'generated' }),
   exportUrl: (id: string) => `/api/audits/${id}/export`,
 }
+
+const staticApi: typeof liveApi = {
+  ...liveApi,
+  health: () => Promise.resolve({ ok: true, slots: ['snapshot'], provider_status: {}, cache_only: true, llm_calls: 0, cache_hits: 0 }),
+  setDemoMode: () => staticApi.health(),
+  lab: () => snap<LabInfo>('lab.json'),
+  estimate: () => Promise.resolve({ llm_calls: 0, usd: 0, slots: [] }),
+  state: () => snap<State>('state.json'),
+  extractions: (_id: string, siteId = 'customer') => snap<Extraction[]>(`extractions-${siteId}.json`).catch(() => []),
+  startAudit: readOnly, startVerify: readOnly, generateFixes: readOnly, approveFix: readOnly,
+  addFact: readOnly, confirmFact: readOnly, guardScan: readOnly,
+  exportUrl: () => '/snapshot/state.json',
+}
+
+export const api = STATIC ? staticApi : liveApi
 
 /** Follow a background job (audit/verify) via Server-Sent Events. Returns a stop function. */
 export function followJob(jobId: string, onUpdate: (job: Job) => void): () => void {
