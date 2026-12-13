@@ -71,3 +71,21 @@ def test_audit_job_fix_approve_verify_flow(tmp_path, monkeypatch):
         st = c.get("/api/state").json()
         assert st["verify"] and st["audit_after"]["audit_id"] == "after-test"
         assert c.get("/api/audits/before-test/export").status_code == 200
+
+
+def test_state_prefers_last_completed_audit(tmp_path, monkeypatch):
+    import os
+    monkeypatch.setattr(pipeline, "RESULTS", tmp_path)
+    good = mock.mock_audit("before")
+    good.audit_id, good.status = "before-good", "COMPLETED"
+    pipeline.save(good.audit_id, "audit", good)
+    bad = mock.mock_audit("before")
+    bad.audit_id, bad.status = "before-cut", "PARTIAL"
+    pipeline.save(bad.audit_id, "audit", bad)
+    t = time.time()
+    os.utime(tmp_path / "before-good" / "audit.json", (t - 60, t - 60))  # the partial run is newer
+    c = TestClient(api.app)
+    assert c.get("/api/state").json()["audit_before"]["audit_id"] == "before-good"
+    good_file = tmp_path / "before-good" / "audit.json"
+    good_file.unlink()
+    assert c.get("/api/state").json()["audit_before"]["audit_id"] == "before-cut"  # fallback: nothing completed

@@ -346,10 +346,23 @@ def export(audit_id: str) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="agentrank-{audit_id}.json"'})
 
 
+def _dashboard_audit() -> Optional[AuditResult]:
+    """Newest COMPLETED before-audit. A run cut short (PARTIAL/FAILED, e.g. a provider rate limit) is shown only
+    when no completed audit exists, so one bad run does not hide the last good results."""
+    files = sorted(pipeline.RESULTS.glob("before-*/audit.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    newest: Optional[AuditResult] = None
+    for f in files:
+        a = AuditResult.model_validate_json(f.read_text(encoding="utf-8"))
+        if a.status == "COMPLETED":
+            return a
+        newest = newest or a
+    return newest
+
+
 @app.get("/api/state", response_model=State)
 def state() -> State:
     """Latest saved results for the dashboard (Demo Mode loads instantly from data/results/)."""
-    before = latest_audit("before")
+    before = _dashboard_audit()
     if before is None:
         return State()
     v = pipeline.load(before.audit_id, "verify", VerifyResult)
